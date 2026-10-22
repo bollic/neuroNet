@@ -101,9 +101,9 @@ export function updateMap() {
             ? point.user?._id
             : point.user;
 
-        const userEmail =
+    const userPseudonyme =
         typeof point.user === "object"
-            ? point.user?.email
+            ? point.user?.pseudonyme
             : null;
 
         const isMyPoint = String(userId) === String(currentUserId);
@@ -163,20 +163,17 @@ const collectionStatusHtml = isMobileService ? `
                         })
                         .join('');
                 }
-
-      // const userLabel = isMyPoint ? 'Toi' : (point.user?.email || 'Inconnu');
-       
-      
+  
         const marker = L.marker([point.coordinates[1], point.coordinates[0]], {
                     
                         
             icon: new L.divIcon({
          html: `
-<div style="
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-">
+            <div style="
+                display:flex;
+                flex-direction:column;
+                align-items:center;
+            ">
 
     <div style="
         width:30px;
@@ -202,13 +199,13 @@ const collectionStatusHtml = isMobileService ? `
             iconAnchor: [15, 15]
             }),
 className: ''
- }).bindPopup(`
-  <div style="min-width:120px;">
-    <strong>📍 ${point.name || 'Senza nome'}</strong><br>
+            }).bindPopup(`
+            <div style="min-width:120px;">
+                <strong>📍 ${point.name || 'Senza nome'}</strong><br>
 
-      ${!isOpen ? `
-      👤 Declarant: <strong>${userEmail || 'Toi'}</strong><br>
-    ` : ''}
+                    ${userPseudonyme ? `
+                    👤 Déclarant : <strong>${userPseudonyme}</strong><br>
+                    ` : ''}
 
         ${collectionStatusHtml}
         ${observationFieldsHtml}
@@ -268,9 +265,6 @@ marker.on('click', (e) => {
     }
 }
 
-    // AGGIORNA LA TABELLA IN BASE AL TOGGLE
-// -------------------
-
 // AGGIORNA LA TABELLA IN BASE AL TOGGLE
 // -------------------
 
@@ -319,6 +313,7 @@ export function updateTable() {
         name: point.name,
         user: point.user,
         userType: typeof point.user,
+        pseudonyme: point.user?.pseudonyme,
         email: point.user?.email,
         userId: point.user?._id ?? point.user
     }))
@@ -327,12 +322,12 @@ export function updateTable() {
 
     filteredPoints.forEach(point => {
 
-        const email =
+        const authorName =
             typeof point.user === "object" && point.user
-                ? point.user.email
+                ? point.user.pseudonyme
                 : null;
 
-        const authorEmail = email || "Dichiarant inconnu";
+        const authorEmail = authorName  || "Déclarant inconnu";
 
         if (!groupedPoints.has(authorEmail)) {
             groupedPoints.set(authorEmail, []);

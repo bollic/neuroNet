@@ -1123,9 +1123,13 @@ router.get('/openZoneGeo/:groupId',  async (req, res) => {
     if (!group) {
       return res.status(400).send("Gruppo non trovato");
     }
-    const points = await PointModel.find({
+
+      const points = await PointModel.find({
         groupId
-      }).lean();
+      })
+      .populate('user', '_id pseudonyme')
+      .lean();
+      
       console.log("📍 TOTAL POINTS GROUP:", points.length);
     const plan = group.plan;
     const pointLimit = PLANS[plan].maxPoints;
@@ -1891,7 +1895,10 @@ const safePoint = {
   description: newPoint.description,
   coordinates: newPoint.coordinates,
   icon: newPoint.icon,
-  user: newPoint.user.toString(),
+  user: {
+  _id: newPoint.user.toString(),
+  pseudonyme: fieldUser.pseudonyme
+},
   image: newPoint.image || null,
   groupId: newPoint.groupId || null,
     attributes: newPoint.attributes,

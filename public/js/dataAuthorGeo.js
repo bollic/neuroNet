@@ -6,7 +6,6 @@ import { updateMap, updateTable, resetMarkersMap, setUpdateMapDeps } from "./poi
 import { initMobileServiceTracking } from "./mobileService.js";
 import { initObservation } from "./observation.js";
 import { initPointForm } from "./pointForm.js";
-import { getMarker } from "./pointUtils.js";
 const points = window.points || [];
 const currentUserId = window.currentUserId;
 
@@ -159,39 +158,38 @@ console.log("🔥 FILE CARICATO");
 
 document.addEventListener("DOMContentLoaded", async function() { 
       console.log("🤖 DOM CONTENT LOADED callback ESEGUITA");
-const tableOptions = {
-  paging: false,
-  ordering: false,
-  scrollX: false,
-  autoWidth: false,
-  responsive: false,
-  columnDefs: [{ targets: 0, orderable: false }],
-  language: {
-    url: 'https://cdn.datatables.net/plug-ins/1.11.5/i18n/fr-FR.json'
-  }
-};
 
-$('#main-table-mobile').DataTable(tableOptions);
-$('#main-table-desktop').DataTable(tableOptions);
-    // ⬇️⬇️⬇️ SOLO QUI ⬇️⬇️⬇️
-$('#main-table-mobile tbody, #main-table-desktop tbody')
-  .on('submit', '.delete-point-form', function (e) {
-    const btn = this.querySelector('button');
-    if (btn) {
-      btn.disabled = true;
-      btn.innerHTML = '⏳';
-    }
-  });
+// 1. Configura le tabelle dei punti
+    const tableOptions = {
+      paging: false,
+      ordering: false,
+      scrollX: false,
+      autoWidth: false,
+      responsive: false,
+      columnDefs: [{ targets: 0, orderable: false }],
+      language: {
+        url: 'https://cdn.datatables.net/plug-ins/1.11.5/i18n/fr-FR.json'
+      }
+    };
 
-
-
+    $('#main-table-mobile').DataTable(tableOptions);
+    $('#main-table-desktop').DataTable(tableOptions);
+        // ⬇️⬇️⬇️ SOLO QUI ⬇️⬇️⬇️
+    $('#main-table-mobile tbody, #main-table-desktop tbody')
+      .on('submit', '.delete-point-form', function (e) {
+        const btn = this.querySelector('button');
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '⏳';
+        }
+      });
 // -------------------
-// 1️⃣ Carica le categorie
+//  2️⃣ Carica le categorie
 // -------------------
     await loadCategories();
 
  // -------------------
-  // 2️⃣ Inizializza la mappa
+  // 3. Inizializza la mappa
   // -------------------
     const res = initializeMap();
     const map = res.map;
@@ -274,29 +272,19 @@ $('#main-table-mobile tbody, #main-table-desktop tbody')
         setTimeout(() => {
           map.invalidateSize();
         }, 300);
-
+// 4 Prepara i dati e collega la mappa a pointUtils.js
       const pointsLayer = res.pointsLayer;
       const parcellesLayer = res.parcellesLayer;
       const layerGroup = res.layerGroup;
       const drawnItems = res.drawnItems;
       let userUsedGeolocation = false;
 
-  // -------------------
-// 3️⃣ Couches cartographiques
-// -------------------
-     
-    // -------------------
- 
-  // -------------------
-// 4️⃣ Contrôle des couches
-// -------------------
 
 console.log("🧪 points dopo API:", points);
 
 
   // 🟩 BLOCCO 2 — Passaggio delle dipendenze → aggiornamento della mappa-------------------
-    // -------------------
-    // 4️⃣ Passa le dipendenze a pointUtils
+
     setUpdateMapDeps({
         map,
         points,
@@ -310,21 +298,19 @@ console.log("🧪 points dopo API:", points);
         highlightTableRow
     });
     
-
+    // 5. Inizializza il formulario e visualizza i punti
     initPointForm(points, {
         resetMarkersMap,
         updateMap,
         updateTable
       });
-   // initPointForm(points);
-    
-    // -------------------
-    // 5️⃣ Aggiorna mappa e tabella
+
     updateMap();
         console.log("🧪 CHIAMO updateTable");
         updateTable();
+
         // -------------------
-// Adatta il form al tipo di gruppo
+// 6. Attiva le funzioni specifiche del gruppo
 // -------------------
 // const observationFields
 if (window.GROUP_TYPE === "observation") {
@@ -348,9 +334,9 @@ if (window.GROUP_TYPE === "mobile-service") {
     console.log(
         "🚫 Tracking camion disattivato per questo gruppo"
     );
-
 }
 
+// 7a. Apri un punto condiviso tramite URL
 const sharedPointId = getPointIdFromURL();
 if(sharedPointId){
   const sharedPoint = points.find(p => p._id === sharedPointId);
@@ -374,17 +360,12 @@ if(sharedPointId){
   }
 }
 
-
-    
     // 🔄 Aggiorna le categorie all’avvio
     // 🔧 Funzione per ottenere l'icona associata a una categoria
     // Controlla se siamo arrivati da onboarding
     const params = new URLSearchParams(window.location.search);
   
-    // -------------------
-    // FUNZIONE INIZIALIZZA MAPPA
- // <-- chiude if(locationButton)
-// Aggiorna mappa + tabella quando cambio lo switch
+ // 7b. Gestisci il toggle Groupe
 const toggleGroupPoints = document.getElementById("toggleGroupPoints");
 
 if (toggleGroupPoints) {
@@ -405,16 +386,10 @@ updateTable();
     });
 }
 
-function isMobile() {
-  return window.innerWidth < 768;
-}
+// 8.Gestisci le interazioni con la tabella
 function highlightTableRow(pointId) {
-
     console.log("🟢 highlightTableRow CHIAMATA:", pointId);
-
      // 👉 Apri automaticamente il drawer se è chiuso
-
-
    /* if (drawerToggle && !drawerToggle.checked) {
         drawerToggle.checked = true;
         setTimeout(() => map.invalidateSize(), 300);
@@ -441,12 +416,6 @@ console.log("ROW TROVATA:", row.length, row);
         }
     }
 }
-    // -------------------
-    // FUNZIONE AGGIORNA MAPPA
-    // -------------------
-    // -------------------
-// AGGIORNA LA TABELLA IN BASE AL TOGGLE
-// -------------------
   
       document.addEventListener('click', (e) => {
           console.log("⛈️ CLICK SU:", e.target);
@@ -454,7 +423,6 @@ console.log("ROW TROVATA:", row.length, row);
  // -------------------
     // DATATABLES
     // -------------------
-
 // 🔧 Riaggiusta colonne quando apri/chiudi il drawer
 
  $('#page-length').on('change', function() {
