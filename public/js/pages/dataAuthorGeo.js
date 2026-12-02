@@ -61,6 +61,21 @@ document.addEventListener("DOMContentLoaded", async function() {
     // Inizializza Point rapide
     initQuickPoint(map, points);
 
+    // Nasconde il pulsante rapido quando si apre una popup
+      const quickAddButton = document.getElementById("quick-add-point");
+
+      if (quickAddButton) {
+
+        map.on("popupopen", () => {
+          quickAddButton.style.visibility = "hidden";
+        });
+
+        map.on("popupclose", () => {
+          quickAddButton.style.visibility = "";
+        });
+
+      }
+      
     setTimeout(() => {
       map.invalidateSize();
     }, 300);

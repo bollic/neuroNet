@@ -96,14 +96,20 @@ console.log("🏷️ Piano del gruppo:", group.plan);
 // 🧩 Form Observation configurato per questo gruppo
 const observationData = req.body.observation || {};
 
-let cleanObservationData;
+const isQuickAdd =
+  req.body.quickAdd === "true" &&
+  name === "📍 Point rapide";
+
+let cleanObservationData = {};
 
 try {
-  cleanObservationData = await validateObservationData(
-    group,
-    groupId,
-    observationData
-  );
+  if (!isQuickAdd) {
+    cleanObservationData = await validateObservationData(
+      group,
+      groupId,
+      observationData
+    );
+  }
 } catch (err) {
   return res.status(400).json({
     success: false,

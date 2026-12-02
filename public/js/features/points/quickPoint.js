@@ -52,6 +52,7 @@ export function initQuickPoint(map, points) {
       formData.append("name", "📍 Point rapide");
       formData.append("category", defaultCategory);
       formData.append("description", "");
+      formData.append("quickAdd", "true");
 
       formData.append(
         "point",
@@ -69,8 +70,14 @@ export function initQuickPoint(map, points) {
 
         console.log("🚀 QUICK RESULT", result);
 
-        if (result.success) {
+          if (!result.success) {
+            marker.remove();
+            alert(result.message || "Impossible d'ajouter le point.");
+            window.mapState.quickAddMode = false;
+            return;
+          }
 
+          if (result.success) {
           if (typeof result.point.user === "string") {
             result.point.user = { _id: result.point.user };
           }
@@ -90,6 +97,7 @@ export function initQuickPoint(map, points) {
         }
 
       } catch (err) {
+         marker.remove();
         console.error("❌ QUICK ERROR", err);
       }
 

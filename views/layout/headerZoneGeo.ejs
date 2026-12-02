@@ -40,40 +40,89 @@
 </head>
 <body class="min-h-screen flex flex-col bg-gradient-to-r from-pink-100 via-purple-100 to-blue-100">
 
-  <!-- Navbar -->
-<nav class="bg-white shadow-md">
-  <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+<!-- Navbar -->
+<nav class="bg-white shadow-md relative">
+  <div class="container mx-auto px-3 py-2 flex items-center gap-3">
 
-    <!-- SINISTRA -->
-    <div class="flex items-center gap-3">
+    <!-- LOGO -->
+    <a href="/" class="flex-shrink-0 text-base font-semibold text-purple-600">
+      Terria
+    </a>
 
-      <a href="/" class="text-base font-semibold text-purple-600">
-        Terria
-      </a>
+    <!-- GRUPPO -->
+    <% if (group) { %>
+      <div class="border-l pl-3 flex-1 min-w-0">
 
-      <% if (group) { %>
-        <div class="border-l pl-3">
-          <div class="text-sm font-semibold">
-            <%= group.name %>
+        <div class="text-sm font-semibold truncate">
+          <%= group.name %>
+        </div>
+
+        <% if (group.description) { %>
+
+          <!-- Descrizione desktop -->
+          <div class="hidden md:block text-xs text-gray-500">
+            <%= group.description %>
           </div>
 
-          <% if (group.description) { %>
-            <div class="text-xs text-gray-500">
-              <%= group.description %>
+          <!-- Descrizione smartphone: solo OPEN -->
+          <% if (mode === "open") { %>
+            <div class="flex items-center gap-1 md:hidden">
+
+              <div class="text-xs text-gray-500 truncate flex-1 min-w-0">
+                <%= group.description %>
+              </div>
+
+              <button
+                type="button"
+                class="flex-shrink-0 text-gray-600 px-1"
+                aria-label="Afficher la description"
+                aria-controls="group-description-panel"
+                aria-expanded="false"
+                onclick="toggleGroupDescription(this)">
+                <i class="fas fa-ellipsis-h"></i>
+              </button>
+
             </div>
           <% } %>
-        </div>
-      <% } %>
 
-    </div>
+        <% } %>
 
-    <!-- DESTRA -->
-    <a href="/" class="btn btn-sm btn-ghost">
-      <i class="fas fa-home"></i> Home
+      </div>
+    <% } %>
+
+    <!-- HOME -->
+    <a href="/" class="btn btn-sm btn-ghost flex-shrink-0"
+       aria-label="Accueil">
+      <i class="fas fa-home"></i>
+      <span class="hidden md:inline">Home</span>
     </a>
 
   </div>
+
+  <!-- Descrizione completa espandibile -->
+  <% if (group && group.description && mode === "open") { %>
+    <div id="group-description-panel"
+         class="hidden md:hidden absolute top-full left-0 right-0 bg-white shadow-lg border-t p-4 text-sm text-gray-600"
+         style="z-index: 4500;">
+
+      <%= group.description %>
+
+    </div>
+  <% } %>
+
 </nav>
+
+<script>
+  function toggleGroupDescription(button) {
+    const panel = document.getElementById("group-description-panel");
+
+    if (!panel) return;
+
+    const isHidden = panel.classList.toggle("hidden");
+
+    button.setAttribute("aria-expanded", String(!isHidden));
+  }
+</script>
       
 
  

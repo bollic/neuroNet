@@ -1,7 +1,7 @@
 
 // public/js/formMapIntegration.js
 
- // public/js/quickPoint.js
+ // public/js/qquickPoint.js
 
 import { updateMap, updateTable } from "./pointUtils.js";
 

@@ -1,4 +1,3 @@
-
 // public/js/features/points/pointsPanel.js
 
 /* =====================================
@@ -17,6 +16,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       document.getElementById("search-label")
         ?.classList.toggle("hidden");
+
+       // Chiude Profil quando si apre Points
+      document.getElementById("profile-panel")
+        ?.classList.add("hidden"); 
 
     });
 

@@ -437,8 +437,8 @@ export function updateTable() {
         });
     });
 
-    dtMobile.draw();
-    dtDesktop.draw();
+dtMobile.page.len(-1).draw();
+dtDesktop.page.len(-1).draw();
 
     // Clic sulla riga: evidenzia il punto e apre la popup
     $('#main-table-mobile tbody tr, #main-table-desktop tbody tr')
