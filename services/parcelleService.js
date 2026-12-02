@@ -13,7 +13,7 @@ exports.getOfficeParcelles = async (groupId) => {
   const parcellesRaw = await ParcelleModel.find({
     user: { $in: fieldUserIds },
     groupId
-  }).populate('user', 'email');
+ }).populate('user', 'email pseudonyme');
 
   return {
     fieldUsers,

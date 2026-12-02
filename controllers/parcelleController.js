@@ -45,7 +45,11 @@ const { fieldUsers, parcellesRaw } =
         category: cats.length ? cats.join(', ') : '',
         icon: p.icon || null,
         coordinates: p.geometry?.coordinates || [],
-        userEmail: p.user?.email || '❓',
+        icon: p.icon || null,
+        area: p.area,
+        buildingPercent: p.buildingPercent,
+        coordinates: p.geometry?.coordinates || [],
+        userEmail: p.user?.pseudonyme || p.user?.email || '❓',
         userId: p.user?._id?.toString() || null,
         createdAtFormatted: date
           ? date.toLocaleString("it-IT", {

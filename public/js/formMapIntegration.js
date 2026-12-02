@@ -162,7 +162,7 @@ if (!response.ok || !result.success) {
   return;
 }
 
-alert("✅ Signalement ajouté");
+
     console.log("✅ Success:", result.point);
     // Chiusura automatica overlay dopo submit
     //closeOverlay();

@@ -34,7 +34,7 @@
     <div class="col-lg-12">     
       <div class="table-responsive">
         <% if (user) { %> <!-- Vérifie si l'utilisateur connecté est défini -->
-          <h2>Bienvenue, <%= user.email %>!</h2>
+          <h2>Bienvenue, <%= user.pseudonyme || user.email %>!</h2>
           <a href="/logout">Se déconnecter</a>
         <% } else { %>
           <a href="/login">Se connecter</a>
@@ -46,7 +46,7 @@
               <tr>
                 <th>INDEX</th>  
                   
-                <th>E-Mail</th>
+                <th>Pseudonyme</th>
                 <th>Group</th>
                  <th>Action Office </th>   
                 <th>Action Field</th>
@@ -69,12 +69,15 @@
                   <tr class="bg-blue-50">
                     <td class="font-semibold text-blue-600">OFFICE</td>
                   
-                    <td><%= group.office.email %></td>
+                    <td><%= group.office.pseudonyme || group.office.email %></td>
                     <td><%= group.office.groupId %></td>
                     <td>
-                    
-                   
-                      
+                    <button type="button"
+                            class="btn btn-sm"
+                            title="Réinitialiser le mot de passe"
+                            onclick="resetPassword('<%= group.office._id %>')">
+                      <i class="fas fa-key"></i>
+                    </button>
                       <a href="/del/<%= group.office._id %>"
                         class="text-danger"
                         onclick="return confirm('Supprimer ?');">
@@ -90,7 +93,7 @@
                 <tr class="hover:bg-gray-50 transition">
                   <td>FIELD</td>
                  
-                  <td><%= field.email %></td>
+                  <td><%= field.pseudonyme || field.email %></td>
                   <td><span class="badge bg-light text-dark">
                         <%= field.groupId %>
                       </span>
@@ -100,8 +103,12 @@
                   </td>
 
                   <td>
-
-
+                    <button type="button"
+                            class="btn btn-sm"
+                            title="Réinitialiser le mot de passe"
+                            onclick="resetPassword('<%= field._id %>')">
+                      <i class="fas fa-key"></i>
+                    </button>
                     <a href="/del/<%= field._id %>"
                       class="text-danger"
                       onclick="return confirm('Supprimer ?');">
@@ -124,5 +131,43 @@
     </div>
   </div>
 </div>
+<script>
+async function resetPassword(userId) {
 
+  const password = prompt(
+    "Nouveau mot de passe (12 caractères minimum) :"
+  );
+
+  if (password === null) return;
+
+  if (password.length < 12) {
+    alert("Mot de passe trop court.");
+    return;
+  }
+
+  if (!confirm("Confirmer la modification ?")) return;
+
+  try {
+    const response = await fetch(
+      `/users/${userId}/reset-password`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ password })
+      }
+    );
+
+    if (response.status === 200 && !response.redirected) {
+      alert("Mot de passe modifié avec succès.");
+    } else {
+      alert("Erreur lors de la modification.");
+    }
+
+  } catch (err) {
+    alert("Erreur de connexion.");
+  }
+}
+</script>
 <%- include('layout/footer') %>

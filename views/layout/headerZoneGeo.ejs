@@ -65,7 +65,7 @@
           </div>
 
           <!-- Descrizione smartphone: solo OPEN -->
-          <% if (mode === "open") { %>
+         <% if (typeof mode !== "undefined" && mode === "open") { %>
             <div class="flex items-center gap-1 md:hidden">
 
               <div class="text-xs text-gray-500 truncate flex-1 min-w-0">
@@ -100,7 +100,8 @@
   </div>
 
   <!-- Descrizione completa espandibile -->
-  <% if (group && group.description && mode === "open") { %>
+<!-- Descrizione completa espandibile -->
+<% if (group && group.description && typeof mode !== "undefined" && mode === "open") { %>
     <div id="group-description-panel"
          class="hidden md:hidden absolute top-full left-0 right-0 bg-white shadow-lg border-t p-4 text-sm text-gray-600"
          style="z-index: 4500;">

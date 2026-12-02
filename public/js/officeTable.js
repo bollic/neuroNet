@@ -111,7 +111,7 @@ export function initOfficeTableFilters(points, table, updateMap) {
   const filterSelect = $("#filter-category");
   filterSelect.empty();
   filterSelect.append(
-    `<option value="">Tutte le categorie</option>`
+    `<option value="">Toutes les catégories</option>`
   );
 
   usedCategories.forEach(catName => {

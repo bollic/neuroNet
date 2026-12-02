@@ -531,7 +531,60 @@ console.log("🧪 GROUP TYPE:", group.groupType);
     res.status(500).send("Errore interno");
   }
 });
+router.get('/indexOfficeCombined', isAuthenticated, onlyOffice, async (req, res) => {
+  try {
+    const user = req.session.user;
 
+    // Recupera il gruppo
+    const group = await Group.findOne({
+      groupId: user.groupId
+    });
+
+    if (!group) {
+      return res.status(400).send("Groupe introuvable");
+    }
+
+    // Recupera i dichiaranti del gruppo
+    const fieldUsers = await User.find({
+      groupId: user.groupId,
+      role: "field"
+    }).lean();
+
+    const fieldUserIds = fieldUsers.map(u => u._id);
+
+    // Tutte le parcelle dei dichiaranti
+    const parcelles = await ParcelleModel.find({
+      user: { $in: fieldUserIds }
+    }).lean();
+
+    // Tutti i punti dei dichiaranti
+    const points = await PointModel.find({
+      user: { $in: fieldUserIds }
+    }).populate("user", "pseudonyme").lean();
+
+    // Categorie del responsabile
+    const referenteOffice = await User.findOne({
+      role: "office",
+      groupId: user.groupId
+    }).lean();
+
+    const categories = referenteOffice?.categories || [];
+
+    res.render("indexOfficeCombined", {
+      mode: "office",
+      user,
+      group,
+      parcelles,
+      points,
+      categories,
+      fieldUsers
+    });
+
+  } catch (err) {
+    console.error("❌ Errore in /indexOfficeCombined:", err);
+    res.status(500).send("Erreur interne");
+  }
+});
 router.post("/parcelles/:id/status", async (req, res) => {
   try {
     const { status } = req.body;

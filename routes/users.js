@@ -397,7 +397,7 @@ const fieldCheck = await checkFieldLimit(groupId, 1);
     });
   }
     // Si l'user n'existe pas, créer un nouvel user
-    const hashedPassword = await bcrypt.hash(password, 6); // Hacher le mot de passe avec bcrypt
+    const hashedPassword = await bcrypt.hash(password, 12); // Hacher le mot de passe avec bcrypt
     console.log('🔐 [SIGNUP] Password criptata con bcrypt:', hashedPassword);
  // let inheritedCategories = ['A', 'B', 'C', 'D', 'E']; // fallback
 // Prepara le categorie come array di oggetti, non stringhe
@@ -544,7 +544,33 @@ async function ensureAdminExists(req, res, next) {
     return res.status(500).send('Erreur serveur');
   }
 }
+// RESET PASSWORD - ADMIN
+router.post('/users/:id/reset-password', isAdmin, async (req, res) => {
+  try {
+    const { password } = req.body;
 
+    if (typeof password !== 'string' || password.length < 12 ||
+        Buffer.byteLength(password, 'utf8') > 72) {
+      return res.status(400).send('Mot de passe invalide.');
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    const updatedUser = await User.findOneAndUpdate(
+      { _id: req.params.id, role: { $in: ['field', 'office'] } },
+      { $set: { password: hashedPassword } }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).send('Utilisateur non trouvé.');
+    }
+
+    return res.sendStatus(200);
+
+  } catch (err) {
+    return res.status(500).send('Erreur serveur.');
+  }
+});
 router.post('/users/:id/groupId', isAdmin, async (req, res) => {
   try {
     await User.findByIdAndUpdate(req.params.id, { groupId: req.body.groupId });
@@ -618,7 +644,7 @@ users.forEach(user => {
 //const Article = require('../models/articles');
 
 // DELETE UN user (in routes/users.js)
-router.get('/del/:id', async (req, res) => {
+router.get('/del/:id', isAdmin, async (req, res) => {
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id)) {
     console.log('ID non valido:', id);

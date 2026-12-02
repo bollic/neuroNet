@@ -1,0 +1,223 @@
+
+
+<!-- views/indexOfficeCombined.ejs -->
+<%- include('layout/headerOfficeGeo') %>
+
+<link rel="stylesheet" href="/css/map.css">
+
+<script>
+  window.APP_VIEW = "office";
+  window.APP_MODE = "office";
+  window.GROUP_TYPE = <%- JSON.stringify(group.groupType).replace(/</g, '\\u003c') %>;
+  window.parcelles = <%- JSON.stringify(parcelles || []).replace(/</g, '\\u003c') %>;
+  window.points = <%- JSON.stringify(points || []).replace(/</g, '\\u003c') %>;
+  window.CATEGORIES = <%- JSON.stringify(categories || []).replace(/</g, '\\u003c') %>;
+</script>
+
+<style>
+  html, body { height: 100%; }
+  #map { height: 80vh; width: 100%; }
+  .leaflet-container { z-index: 0 !important; }
+  .highlight-row { background-color: #fef08a; }
+</style>
+
+<div class="flex flex-row h-[80vh]">
+
+  <div class="drawer drawer-start md:drawer-open">
+
+    <input id="my-drawer"
+           type="checkbox"
+           class="drawer-toggle" />
+
+    <!-- MAPPA -->
+    <div class="drawer-content relative">
+
+      <div id="map"
+           class="w-full rounded-lg shadow-md">
+      </div>
+
+      <!-- Pulsante lista mobile -->
+      <button id="search-btn"
+              type="button"
+              aria-label="Afficher la liste"
+              class="md:hidden fixed top-28 left-4
+                     z-[3000] bg-white rounded-full
+                     w-12 h-12 shadow-lg">
+
+        <i class="fas fa-list-ul"></i>
+
+      </button>
+
+      <!-- Pannello lista mobile -->
+      <div id="search-panel"
+           class="hidden md:hidden fixed
+                  top-44 bottom-20 left-4
+                  z-[3500] w-56 overflow-hidden
+                  bg-white rounded-xl shadow-xl p-3">
+
+        <div class="flex flex-col h-full">
+
+          <div class="flex items-center justify-between
+                      border-b pb-2 flex-shrink-0">
+
+            <strong>Zones et points</strong>
+
+            <button id="close-search"
+                    type="button"
+                    aria-label="Fermer"
+                    class="text-xl">
+              ✕
+            </button>
+
+          </div>
+
+          <div class="flex-1 min-h-0 overflow-y-auto">
+
+            <%- include('partials/listCombined') %>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <%- include('partials/layerControls') %>
+
+    </div>
+
+    <!-- SIDEBAR DESKTOP -->
+    <div class="drawer-side">
+
+      <label for="my-drawer"
+             class="drawer-overlay">
+      </label>
+
+      <aside class="hidden md:block w-80
+                    bg-base-200 p-4
+                    overflow-y-auto h-full pb-20">
+
+        <h2 class="font-semibold mb-3">
+          Vue d'ensemble
+        </h2>
+
+        <%- include('partials/listCombined') %>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- PANNELLO PROFILO -->
+<div id="profile-panel"
+     class="hidden fixed bottom-20 right-4
+            z-[4000] w-72 rounded-2xl
+            bg-white shadow-2xl
+            border border-gray-200 p-4 text-sm">
+
+  <% if (user) { %>
+
+    <div class="flex items-center gap-2 mb-3">
+
+      <i class="fas fa-envelope text-gray-400"></i>
+
+      <span class="text-gray-700 truncate">
+        <%= user.pseudonyme || user.email %>
+      </span>
+
+    </div>
+
+  <% } %>
+
+  <% if (group) { %>
+
+    <div class="flex items-center gap-2 mb-3">
+
+      <i class="fas fa-users text-gray-400"></i>
+
+      <span class="text-gray-700">
+        <%= group.name %>
+      </span>
+
+    </div>
+
+  <% } %>
+
+  <!-- Carte publique -->
+  <% if (group && group.isPublic === true) { %>
+
+    <a href="/openZoneGeo/<%= group.groupId %>"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="flex items-center gap-2 text-blue-600 mb-3">
+
+      <i class="fas fa-globe"></i>
+      Carte publique
+
+    </a>
+
+  <% } %>
+
+  <div class="h-px bg-gray-100 my-2"></div>
+
+  <% if (user) { %>
+
+    <form method="POST"
+          action="/delete_account"
+          onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.');">
+
+      <button type="submit"
+              class="flex items-center gap-2 text-red-600 mb-2">
+
+        <i class="fas fa-trash"></i>
+        Supprimer le compte
+
+      </button>
+
+    </form>
+
+    <a href="/logout"
+       class="flex items-center gap-2 text-blue-600 mb-2">
+
+      <i class="fas fa-sign-out-alt"></i>
+      Déconnexion
+
+    </a>
+
+  <% } %>
+
+</div>
+
+<!-- GESTIONE PANNELLO LISTA -->
+<script>
+
+  document.getElementById('search-btn')
+    ?.addEventListener('click', () => {
+
+      document.getElementById('search-panel')
+        ?.classList.toggle('hidden');
+
+      document.getElementById('profile-panel')
+        ?.classList.add('hidden');
+
+    });
+
+  document.getElementById('close-search')
+    ?.addEventListener('click', () => {
+
+      document.getElementById('search-panel')
+        ?.classList.add('hidden');
+
+    });
+
+</script>
+
+<script src="/js/profilePanel.js" defer></script>
+
+<script type="module"
+        src="/js/dataAuthorParcelle.js">
+</script>
+
+<%- include('layout/footerOffice') %>

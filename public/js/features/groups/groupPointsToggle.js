@@ -1,4 +1,4 @@
- // public/js/groupPointsToggle.js
+ // public/js/features/groups/groupPointsToggle.js
 
 import {
   setUpdateMapDeps,

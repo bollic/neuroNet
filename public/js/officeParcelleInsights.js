@@ -1,5 +1,5 @@
 
-// officeParcelleInsights.js
+// public/js/officeParcelleInsights.js
 
 export function getParcelleEmoji(parcelle) {
   console.log("🎯 getParcelleEmoji:", parcelle);
@@ -20,9 +20,15 @@ export function getParcelleEmoji(parcelle) {
 }
 
 export function updateInsightPanel(parcelles) {
+  console.table(parcelles.map(p => ({
+  name: p.name,
+  area: p.area
+})));
   const total = parcelles.length;
   const users = [...new Set(parcelles.map(p => p.userId))].length;
-  const totalHa = parcelles.reduce((sum, p) => sum + (p.area || 0), 0);
+ const totalHa = (
+  parcelles.reduce((sum, p) => sum + (Number(p.area) || 0), 0) / 10000
+).toFixed(2);
 
   const categoriesCount = {};
 
@@ -50,3 +56,4 @@ export function updateInsightPanel(parcelles) {
     <li>🔹 Total parcelles : ${total}</li>
   `;
 }
+
