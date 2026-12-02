@@ -9,6 +9,13 @@ const mongoose = require('mongoose');
 const User = require('../models/users');
 const PointModel = require('../models/Point'); 
 const ParcelleModel = require('../models/Parcelle'); 
+// CONTROLLERS
+const zoneGeoController = require('../controllers/zoneGeoController');
+const publicGeoController = require('../controllers/publicGeoController');
+const parcelleController = require('../controllers/parcelleController');
+const officeGeoController = require('../controllers/officeGeoController');
+const pointController = require('../controllers/pointController');
+const categoryController = require('../controllers/categoryController');
 const turf = require("@turf/turf");
 const Group = require('../models/Group');
 const ObservationForm = require('../models/ObservationForm');
@@ -212,159 +219,14 @@ router.get('/groups',  async (req, res) => {
   }
 });
 // PUT /points/:pointId
-router.put('/points/:pointId', isAuthenticated, onlyField, uploadSingle, async (req, res) => {
-  console.log("🚀 Arrivato PUT /:pointId");
-  console.log("params:", req.params);
-  console.log("body:", req.body);
-  console.log("session user:", req.session.user);
 
-  if (!req.session.user) {
-    console.warn("❌ Utente non autenticato nella sessione");
-    return res.status(401).json({ message: "Utente non autenticato" });
-  }
-
-  try {
-    console.log("\n=============================");
-    console.log("✏️ RICHIESTA PUT /points/:pointId");
-    console.log("=============================\n");
-
-    const userId = req.session.user._id;
-    const pointId = req.params.pointId;
-    const groupId = req.session.user.groupId;
-        console.log("✏️ Modifica punto:", pointId, "da utente:", userId);
-
-    if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(pointId)) {
-      console.error("❌ userId o pointId non valido:", userId, pointId);
-      return res.status(400).json({ message: "ID non valido" });
-    }
-
-    const { name, point, category, description, attributes } = req.body || {};
-    console.log("🧾 Dati dal form:", { name, point, category, description });
-    console.log("🧾 Body ricevuto:", req.body);
-    console.log("📷 File ricevuto:", req.file ? req.file.filename : "❌ nessun file");
-
-    // Recupera l’utente field
-    const fieldUser = await getUserById(userId);
-    if (!fieldUser) {
-      console.warn("❌ Nessun utente field trovato");
-      return res.status(401).json({ message: "Utente non trovato" });
-    }
-    console.log("✅ Utente trovato:", fieldUser.email, "| groupId:", fieldUser.groupId);
-    const group = await Group.findOne({ groupId });
-
-if (!group) {
-  return res.status(400).json({ message: "Groupe introuvable" });
-}
-
-console.log("🧪 GROUP TYPE:", group.groupType);
-    // Recupera office dello stesso gruppo
-    const office = await User.findOne({ role: "office", groupId: fieldUser.groupId });
-    if (!office) {
-      console.warn("❌ Nessun office trovato per il gruppo:", fieldUser.groupId);
-      return res.status(400).json({ message: "Nessun office trovato per il tuo gruppo" });
-    }
-    console.log("✅ Office trovato:", office.email);
-
-    // Validazione categoria
-    let categoryData;
-    try {
-      categoryData = validateCategory(office, category);
-    } catch (err) {
-      return res.status(400).json({ success: false, message: err.message });
-    }
-    const { name: cleanCategory, icon } = categoryData;
-
-    // Parsing GeoJSON
-    const { lng, lat } = parsePointGeoJSON(point);
-    console.log("📍 Coordinate aggiornate:", { lng, lat });
-   
-    // Aggiorna il punto solo se appartiene all’utente
-const updateData = {
-  name,
-  description,
-  category: cleanCategory,
-  coordinates: [lng, lat],
-  icon,
-
-  ...(req.file ? { image: `/uploads/${req.file.filename}` } : {})
-};
-
-if (group.groupType === "observation") {
-  updateData.attributes = attributes || {};
-}
-
-const updatedPoint = await PointModel.findOneAndUpdate(
-  { _id: pointId, user: userId },
-  updateData,
-  { new: true }
+router.put(
+  '/points/:pointId',
+  isAuthenticated,
+  onlyField,
+  uploadSingle,
+  pointController.updatePoint
 );
-
-    if (!updatedPoint) {
-      console.warn("❌ Punto non trovato o non autorizzato:", pointId);
-      return res.status(404).json({ message: "Punto non trovato o non autorizzato" });
-    }
-    console.log("🧩 ATTRIBUTES SALVATI:", updatedPoint.attributes);
-    // 🔹 QUI POPOLI user
-      await updatedPoint.populate('user', 'email role');
-
-
-    // Aggiorna XP utente (conteggio punti)
-    fieldUser.xp = await PointModel.countDocuments({ user: fieldUser._id });
-    await fieldUser.save();
-    req.session.user.xp = fieldUser.xp;
-
-    req.session.save(err => {
-      if (err) {
-        console.error("❌ Errore salvataggio sessione:", err);
-        return res.status(500).json({ message: "Errore salvataggio sessione" });
-      }
-
-      console.log("✅ Punto aggiornato:", {
-        id: updatedPoint._id.toString(),
-        name: updatedPoint.name,
-        category: updatedPoint.category,
-          description: updatedPoint.description,   // <-- aggiunto
-        coordinates: updatedPoint.coordinates,
-       user: {
-              _id: updatedPoint.user._id.toString(),
-              email: updatedPoint.user.email,
-              role: updatedPoint.user.role
-            },
-        image: updatedPoint.image
-      });
-      const safePoint = {
-        _id: updatedPoint._id.toString(),
-        name: updatedPoint.name,
-        createdAt: updatedPoint.createdAt,
-        category: updatedPoint.category,
-        description: updatedPoint.description,  // <-- aggiunto
-        coordinates: updatedPoint.coordinates,
-        icon: updatedPoint.icon,
-
-        attributes: updatedPoint.attributes,   // <-- AGGIUNGI QUEST
-
-          user: {
-          _id: updatedPoint.user._id.toString(),
-          email: updatedPoint.user.email,
-          role: updatedPoint.user.role
-        },
-        image: updatedPoint.image || null
-      };
-
-      return res.status(200).json({
-        success: true,
-        message: "Point aggiornato con successo!",
-        point: safePoint,
-        xp: fieldUser.xp,
-        newBadge: null
-      });
-    });
-
-  } catch (err) {
-    console.error("❌ ERRORE PUT /points/:pointId:", err);
-    return res.status(500).json({ message: "Errore interno del server" });
-  }
-});
 
 router.get('/service/:groupId', async (req, res) => {
 
@@ -493,7 +355,7 @@ router.post('/groups/:groupId/updateInfo', async (req, res) => {
 // 💾 Sauvegarder le formulaire d'observation
 router.post('/groups/:groupId/observation-form', async (req, res) => {
   const { groupId } = req.params;
-  const { label, type, required } = req.body;
+  const { label, type, required, options } = req.body;
 
   const user = req.session.user;
 
@@ -541,10 +403,13 @@ router.post('/groups/:groupId/observation-form', async (req, res) => {
 
   // ➕ Ajout du champ
   observationForm.fields.push({
-    name: label
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, '_'),
+   name: label
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, ""),
 
     label: label.trim(),
 
@@ -552,7 +417,14 @@ router.post('/groups/:groupId/observation-form', async (req, res) => {
 
     required: required === 'on',
 
-    options: []
+    options: type === "select" && typeof options === "string"
+  ? [...new Set(
+      options
+        .split(",")
+        .map(option => option.trim())
+        .filter(Boolean)
+    )]
+  : []
   });
 
   await observationForm.save();
@@ -561,7 +433,55 @@ router.post('/groups/:groupId/observation-form', async (req, res) => {
 
   res.redirect(`/groups/${groupId}`);
 });
+// 🗑️ Supprimer un champ du formulaire d'observation
+router.post('/groups/:groupId/observation-form/delete-field', async (req, res) => {
 
+  try {
+
+    const { groupId } = req.params;
+    const { fieldName } = req.body;
+    const user = req.session.user;
+
+    // 🔐 Contrôle des permissions
+    if (
+      !user ||
+      (user.role !== 'admin' &&
+        !(user.role === 'office' && user.groupId === groupId))
+    ) {
+      return res.status(403).send("Accès interdit");
+    }
+
+    // 🔎 Récupération du formulaire
+    const observationForm = await ObservationForm.findOne({ groupId });
+
+    if (!observationForm) {
+      return res.status(404).send("Formulaire introuvable");
+    }
+
+    if (typeof fieldName !== "string" || !fieldName.trim()) {
+      return res.status(400).send("Champ invalide");
+    }
+
+    // 🗑️ Suppression du champ
+    observationForm.fields = observationForm.fields.filter(
+      field => field.name !== fieldName
+    );
+
+    await observationForm.save();
+
+    console.log("🗑️ Champ supprimé :", fieldName);
+
+    res.redirect(`/groups/${groupId}`);
+
+  } catch (err) {
+
+    console.error("Erreur suppression champ :", err);
+
+    res.status(500).send("Erreur lors de la suppression du champ");
+
+  }
+
+});
 router.get('/indexZoneCombined', isAuthenticated, onlyField, async (req, res) => {
   try {
     const user = req.session.user;
@@ -631,135 +551,19 @@ router.post("/parcelles/:id/status", async (req, res) => {
     res.status(500).json({ error: "Erreur serveur" });
   }
 });
+router.get(
+  '/indexZoneParcelle',
+  isAuthenticated,
+  onlyField,
+  parcelleController.getZoneParcelle
+);
+router.get(
+  '/indexOfficeParcelle',
+  isAuthenticated,
+  onlyOffice,
+  parcelleController.getOfficeParcelle
+);
 
-router.get('/indexZoneParcelle', isAuthenticated, onlyField, async (req, res) => {
-  console.log('🌿 ROUTE /indexZoneParcelle chiamata');
-  console.log('📦 Sessione:', req.session);
-
-  const user = req.session.user;
-  if (!user || !user._id) {
-    console.warn('⚠️ Utente non autenticato o senza _id');
-    return res.status(401).send('Utente non autenticato');
-  }
-
-  try {
-
-        // 🔍 Recupera il gruppo
-    const group = await Group.findOne({
-      groupId: user.groupId
-    }).lean();
-
-    if (!group) {
-      return res.status(400).send("Gruppo non trovato");
-    }
- // 🌿 Parcelles dell'utente
- const parcelles = await ParcelleModel.find({ user: user._id }).populate('user').lean();
-
-     // ✅ recupera l'office del gruppo
-    const office = await User.findOne({
-      role: "office",
-      groupId: user.groupId
-    }).lean();
-
-    const categories = office?.categories || [];
-        // Vista standard con mappa
-        const parcelleCount = parcelles.length;
-const showWelcomeAddPoint = parcelleCount === 0;
-
-      res.render('indexZoneParcelle', {
-      user,
-      mode: "field",
-      session: req.session,
-     // ⭐ AGGIUNTO
-      group,
-      parcelles,
-      categories,
-         // 👇 DECISIONE QUI
-     showWelcomeAddPoint
-    });
-
-  } catch (error) {
-    console.error('❌ Errore nel caricamento delle parcelles:', error);
-    res.status(500).send('Errore del server');
-  }
-});
-
-router.get('/indexOfficeParcelle', isAuthenticated, onlyOffice, async (req, res) => {
-  try {
-        // Recupera l'utente office attuale
-    const currentUser = await User.findById(req.session.user._id);
-    if (!currentUser) {
-      return res.status(404).send("Utente office non trovato");
-    }
-
-    const categories = Array.isArray(currentUser.categories)
-      ? currentUser.categories
-      : [];
-
-    // Recupera SOLO gli utenti field del suo gruppo
-    const fieldUsers = await User.find({
-      role: 'field',
-      groupId: currentUser.groupId,
-    });
-
-    console.log("👥 Utenti field trovati:", fieldUsers.length);
-
-    const fieldUserIds = fieldUsers.map((u) => u._id);
-    const parcellesRaw = await ParcelleModel.find({
-      user: { $in: fieldUserIds },
-      groupId: currentUser.groupId
-    }).populate('user', 'email');
-
-    console.log("📍 ParcellesRaw trovate:", parcellesRaw.length);
-    parcellesRaw.forEach((p,i) => {
-      console.log(`[${i+1}] Parcelle: ${p.name}, creato da → ${p.user ? p.user.email : '❓ utente mancante'}`);
-    });
-
-    // 👉 unico mapping per il client
-    const parcellesForClient = parcellesRaw.map(p => {
-      const date = p.createdAt ? new Date(p.createdAt) : null;
-      const cats = p.categories || (p.category ? [p.category] : []);
-
-      return {
-        _id: p._id,
-        name: p.name,
-        category: cats.length ? cats.join(', ') : '',
-         icon: p.icon || null,   // ✅ aggiungi icon qui se disponibile
-        coordinates: p.geometry?.coordinates || [],
-        userEmail: p.user?.email || '❓',
-        userId: p.user?._id?.toString() || null,
-        createdAtFormatted: date
-          ? date.toLocaleString("it-IT", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-          : "",
-        createdAtISO: date ? date.toISOString().slice(0, 10) : "",
-      };
-    });
-
-    const message = req.session.message;
-    req.session.message = null;
-
-    // 👉 un solo res.render
-    res.render('indexOfficeParcelle', {
-      parcelles: parcellesForClient,
-      fieldUsers,
-      categories,
-      user: req.session.user,
-      groupId: currentUser.groupId,
-      session: req.session,
-      message
-    });
-
-  } catch (err) {
-    console.error('❌ Errore nel recupero delle parcelle per office:', err);
-    res.status(500).send('Errore interno del server');
-  }
-});
 
 router.get('/api/driver-position', isAuthenticated, async (req, res) => {
 
@@ -910,353 +714,25 @@ router.post('/stop-tournee', isAuthenticated, onlyOffice, async (req, res) => {
   }
 
 });
-
-router.get('/indexOfficeGeo', isAuthenticated, onlyOffice, async (req, res) => {
-  
-  try {
-     console.log("VIEW =", req.query.view);
-    
-    // Recupera l'utente office attuale
-    const currentUser = await User.findById(req.session.user._id);
-    if (!currentUser) {
-      return res.status(404).send("Utente office non trovato");
-    }
-       // ⭐️ Recupero del gruppo dell’office
-    const group = await Group.findOne({ groupId: currentUser.groupId });
-
-    console.log("🚚 GROUP SERVICES INDEX OFFICE:", group?.services);
-console.log("🚚 GROUP TYPE INDEX OFFICE:", group?.groupType);
-
-    const currentPlan = group ? group.plan : "free";   // fallback
-   
-    // recupera il maxPoints dal config
-  const maxPoints = PLANS[currentPlan]?.maxPoints || 0;
-    const categories = currentUser.categories || [];
-
-    // Recupera SOLO gli utenti field del suo gruppo
-    const fieldUsers = await User.find({
-      role: "field",
-      groupId: currentUser.groupId,
-    });
-
-    console.log("👥 Utenti field trovati:", fieldUsers.length);
-
-    const fieldUserIds = fieldUsers.map((u) => u._id); // ObjectId, NON string
-   const pointsRaw = await PointModel.find({
-        groupId: currentUser.groupId
-      }).populate('user', '_id pseudonyme role');
-      console.log("🔎 POINTS SERVICE TYPE:");
-
-pointsRaw.forEach(p => {
-  console.log({
-    id: p._id.toString(),
-    name: p.name,
-    serviceType: p.serviceType,
-    status: p.status
-  });
-});
-    // QUI? 
-    // 👇 aggiungi qui i log di debug
-    console.log('📍 Punti trovati dopo il filtro:', pointsRaw.length);
-     pointsRaw.forEach((p,i) => {
-      console.log(`[${i+1}] Punto: ${p.name}, creato da → ${p.user ? p.user.email : '❓ utente mancante'}`);
-     });
-
-      // Mappa i punti con userEmail, userId e date
-      const points = pointsRaw.map(p => {
-        const date = p.createdAt ? new Date(p.createdAt) : null;
-
-        return {
-          _id: p._id,
-          name: p.name,
-          category: p.category,
-          attributes: p.attributes,
-          coordinates: p.coordinates || [], // necessario per Leaflet
-          description: p.description || "", 
-           // ⭐️ nuovo
-          status: p.status || "a_collecter",
-          serviceType: p.serviceType || null,
-          
-          createdAtFormatted: date
-            ? date.toLocaleString("it-IT", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })
-            : "",
-
-          createdAtISO: date ? date.toISOString().slice(0, 10) : "", // 👈 campo nascosto per filtro DataTables
-          userId: p.user ? p.user._id.toString() : null,
-          pseudonyme: p.user? p.user.pseudonyme: "Signalements rapides"
-        };
-      });
-      points.forEach(p => {
-             console.log("MAP POINT:", p.name, "→ desc:", p.description);
-        });
-
-      console.log("💡 Plan dal DB:", currentPlan);
-      // Raggruppa i punti per ciascun field
-       const pointsByField = fieldUsers.map(f => ({
-          userId: f._id.toString(),
-          pseudonyme: f.pseudonyme,
-          points: points.filter(p => p.userId === f._id.toString())
-        }));
-        pointsByField.push({
-            userId: null,
-            pseudonyme: "📍 Signalements publics",
-            points: points.filter(p => p.userId === null)
-        });
-        console.log("📦 pointsByField:");
-pointsByField.forEach(g => {
-    console.log("-", g.pseudonyme, "→", g.points.length, "points");
-});
-        // conta i field del gruppo
-const fieldCount = await User.countDocuments({
-  groupId: currentUser.groupId,
-  role: 'field'
-});
-
-// limiti dal piano
-const planConfig = PLANS[group.plan];
-const maxFields = planConfig.maxFields;
-
-// UX field (come points)
-const fieldUX = {
-  used: fieldCount,
-  limit: maxFields,
-  remaining: maxFields - fieldCount,
-  blocked: fieldCount >= maxFields
-};
-const baseUrl = `${req.protocol}://${req.get('host')}`;
-const justCreatedGroup = req.session.justCreatedGroup || false;
-req.session.justCreatedGroup = false;
-
-const showOfficeEmptyState = points.length === 0;
-        // render: PASSA SOLO l'array piatto (pointsForClient) al client
-      res.render("indexOfficeGeo", {
-        points,            // array piatto, per DataTables / map
-        fieldUsers,       // array field users (utile lato client)
-        categories,
-        pointsByField,
-        user: req.session.user,
-          group,
-        groupId: currentUser.groupId,
-     
-        plan: currentPlan,
-        showOfficeEmptyState,    
-        justCreatedGroup,
-        fieldUX,
-        maxPoints, // <-- passiamo al template
-       // message: res.locals.message,  // <-- questo è corretto
-        baseUrl,
-        session: req.session
-      });
-
-  } catch (err) {
-    console.error("❌ Errore nel recupero punti per office:", err);
-    res.status(500).send("Errore interno del server");
-  }
-});
-// ===========================
-// GET /groupFeed
-// ===========================
-/* router.get('/groupFeed', isAuthenticated, onlyField, async (req, res) => {
-  console.log("📩 [groupFeed] Sessione attuale:", req.session);
-  console.log("👤 [groupFeed] Utente in sessione:", req.session.user);
-
-  if (!req.session.user) {
-    console.warn("⚠️ Nessun utente trovato in sessione!");
-    return res.status(401).send("Non autenticato");
-  }
-
-  const user = await User.findById(req.session.user._id);
-  if (!user) {
-    return res.status(404).send("Utente non trovato");
-  }
-
-  console.log("✅ Utente DB trovato:", user.email, " | groupId:", user.groupId);
-  // 🔥 SOLO punti del gruppo, NESSUN ANON
-  const points = await PointModel.find({
-     groupId: user.groupId 
-    }).populate("user");
-
-  console.log("🧾 [groupFeed] Punti trovati:", points.length);
-
-  res.render("partials/groupFeed", { points, user });
-});*/
-/*
-router.get('/groupFeedPublic', async (req, res) => {
-  console.log("📩 [groupFeed] Sessione attuale:", req.session);
-  console.log("👤 [groupFeed] Utente in sessione:", req.session.user);
-
-  if (!req.session.user) {
-    console.warn("⚠️ Nessun utente trovato in sessione!");
-    return res.status(401).send("Non autenticato");
-  }
-
-  const user = await User.findById(req.session.user._id);
-  if (!user) {
-    return res.status(404).send("Utente non trovato");
-  }
-
-  console.log("✅ Utente DB trovato:", user.email, " | groupId:", user.groupId);
-  // 🔥 SOLO punti del gruppo, NESSUN ANON
-  const points = await PointModel.find({
-     groupId: user.groupId 
-    }).populate("user");
-
-  console.log("🧾 [groupFeed] Punti trovati:", points.length);
-
-  res.render("partials/groupFeed", { points, user });
-});
-*/
-
-router.get('/openZoneGeo/:groupId',  async (req, res) => {
-  try {
-    
-    const groupId = req.params.groupId;
-     console.log("🌍 OPEN GROUP:", groupId);
-    // 🔍 Recupera il gruppo
-    const group = await Group.findOne({ groupId });
-    if (!group) {
-      return res.status(400).send("Gruppo non trovato");
-    }
-
-      const points = await PointModel.find({
-        groupId
-      })
-      .populate('user', '_id pseudonyme')
-      .lean();
-      
-      console.log("📍 TOTAL POINTS GROUP:", points.length);
-    const plan = group.plan;
-    const pointLimit = PLANS[plan].maxPoints;
-
-    // 🔍 Office referente
-    const referenteOffice = await User.findOne({
-      role: 'office',
-      groupId
-    });
-    const categories = referenteOffice?.categories || [];
-    
-    // 🔢 Calcolo XP Parcelle (somma dei vertici)
-
-// const planCheck = await checkPlanLimit(user._id, user.groupId, 0);
-// const planUX = buildPlanUX(planCheck);
-
-// const pointsXp = planCheck.pointsCount;
-// const parcelleXp = planCheck.parcellePointsCount;
-// const PointsUsed = planCheck.totalUsed;
+router.get(
+  '/indexOfficeGeo',
+  isAuthenticated,
+  onlyOffice,
+  officeGeoController.getOfficeGeo
+);
 
 
-// 🔢 XP Totale (points + parcelles)
-// const PointsUsed = pointsXp + parcelleXp;
-//const isFirstSignalement = pointsXp === 0;
-    res.render('indexZoneGeo', {
-          mode: "open",
-          user: null,
-          groupId,
-          group,
-          referenteOffice,
-          plan,
-          pointLimit,
-          points, // 👈 ORA VERO
-          categories
+router.get(
+  '/openZoneGeo/:groupId',
+  publicGeoController.getPublicGeo
+);
 
-    });
-
-  } catch (err) {
-    console.error("❌ Errore in /indexZoneGeo:", err);
-    res.status(500).send("Errore interno");
-  }
-});
-
-
-router.get('/indexZoneGeo', isAuthenticated, onlyField, async (req, res) => {
-  try {
-    const user = req.session.user;
-
-    console.log("🧪 FIELD user:", user.pseudonyme, "groupId:", user.groupId);
-
-    // 🔍 Recupera il gruppo
-    const group = await Group.findOne({ groupId: user.groupId });
-    
-    console.log("🧪 GROUP:", group);
-console.log("🧪 GROUP TYPE:", group.groupType);
-   
-    if (!group) {
-      return res.status(400).send("Gruppo non trovato");
-    }
-    // 🧩 Form Observation configurato per questo gruppo
-    let observationForm = null;
-
-    if (group.groupType === "observation") {
-      observationForm = await ObservationForm.findOne({
-        groupId: user.groupId
-      });
-
-      console.log("🧩 ObservationForm:", observationForm);
-    }
-        // 👇 AGGIUNGI QUESTO
-    const points = await PointModel.find({
-      groupId: user.groupId
-    })
-    .populate('user', '_id pseudonyme email role')
-    .lean();
-
-
-    console.log("📍 TOTAL POINTS GROUP:", points.length);
-    const plan = group.plan;
-    const pointLimit = PLANS[plan].maxPoints;
-
-    // 🔍 Office referente
-    const referenteOffice = await User.findOne({
-      role: 'office',
-      groupId: user.groupId
-    });
-    const categories = referenteOffice?.categories || [];
-    
-    // 🔢 Calcolo XP Parcelle (somma dei vertici)
-
-const planCheck = await checkPlanLimit(user._id, user.groupId, 0);
-const planUX = buildPlanUX(planCheck);
-
-const pointsXp = planCheck.pointsCount;
-const parcelleXp = planCheck.parcellePointsCount;
-const PointsUsed = planCheck.totalUsed;
-
-
-// 🔢 XP Totale (points + parcelles)
-// const PointsUsed = pointsXp + parcelleXp;
-const isFirstSignalement = pointsXp === 0;
-
-
-    res.render('indexZoneGeo', {
-      mode: "field",
-      user,
-      referenteOffice,
-      plan,
-      pointLimit,
-      group,
-      formType: group.formType,
-      pointsXp,        // 👈 SOLO punti
-      parcelleXp,      // 👈 SOLO parcelle
-      PointsUsed,      // 👈 TOTALE (per il limite)
-      planUX,      // <-- QUI
-        points, // 👈 ORA VERO
-      categories, // <-- aggiungi qui
-      observationForm,
-       // 👇 DECISIONE QUI
-      showWelcomeAddPoint: isFirstSignalement
-    });
-
-  } catch (err) {
-    console.error("❌ Errore in /indexZoneGeo:", err);
-    res.status(500).send("Errore interno");
-  }
-});
+router.get(
+  '/indexZoneGeo',
+  isAuthenticated,
+  onlyField,
+  zoneGeoController.getZoneGeo
+);
 
 async function loadPointAndGroup(req, res, next) {
   try {
@@ -1271,165 +747,13 @@ async function loadPointAndGroup(req, res, next) {
   }
 }
 
-router.post('/update-categories', isAuthenticated, onlyOffice, async (req, res) => {
-  console.log('🟡 [update-categories] INIZIO');
-  console.log('📩 Body ricevuto:', JSON.stringify(req.body, null, 2));
-console.log("SESSIONE:", req.session);
-  try { 
-        // ✅ Inizializza la variabile deleteResult all'inizio
-    let deleteResult = { deletedCount: 0 };
-  // 2️⃣ RECUPERO UTENTE
-  const currentUser = await User.findById(req.session.user._id);
-      if (!currentUser) {
-        return res.status(404).json({
-          success: false,
-          message: "Utente non trovato"
-        });
-      }
-
-    let updatedCategories = [];
-    // 🧩 CASO 1 — aggiornamento MULTIPLO
-    if (req.body.categories && Array.isArray(req.body.categories)) {
-      console.log("🔁 Modalità MULTIPLA");
-      console.log("📋 Ricevute categorie:", req.body.categories);
-
-   const clean = req.body.categories
-  .filter(c => c.name && c.name.trim())
-  .map(c => ({
-    name: c.name.trim(),
-    icon: c.icon?.trim() || '⚠️'  // se non c'è emoji, metto ⚠️ di default
-  }));
-
-
-      currentUser.categories = clean;
-      await currentUser.save();
-      updatedCategories = currentUser.categories;
-      console.log("✅ Salvate su utente:", updatedCategories);
-      await User.updateMany(
-        { role: 'field', groupId: currentUser.groupId },
-        { $set: { categories: currentUser.categories } }
-      );
-      console.log(`📡 Propagate ai field del gruppo ${currentUser.groupId}`);
-      // 🔹 Elimina punti orfani con categorie obsolete
-const validCategoryNames = updatedCategories.map(c => c.name);
-
-if (validCategoryNames.length > 0) {
-
-    deleteResult = await PointModel.deleteMany({
-        groupId: currentUser.groupId,
-        category: { $nin: validCategoryNames }
-    });
-
-} else {
-
-    deleteResult = { deletedCount: 0 };
-
-}
-console.log(`🧹 Eliminati ${deleteResult.deletedCount} punti con categorie obsolete`);
-    }   
-    // 🧩 CASO 2 — aggiornamento SINGOLO (vecchia UI)
-    else if (req.body.newCategories) {
-      console.log("🧩 Modalità SINGOLA");
-      console.log("📩 Dati:", req.body);
-
-      const { newCategories, icon, customEmoji } = req.body;
-      let finalIcon = icon;
-      if (icon === 'custom' && customEmoji && customEmoji.trim() !== '') {
-        finalIcon = customEmoji.trim();
-      }
-
-      const parsedCategories = newCategories
-        .split(',')
-        .map(c => c.trim())
-        .filter(Boolean)
-        .map(c => ({ name: c, icon: finalIcon || 'red' }));
-
-      console.log("👉 Parsed:", parsedCategories);
-
-      currentUser.categories = parsedCategories;
-      await currentUser.save();
-      updatedCategories = currentUser.categories;
-
-      await User.updateMany(
-        { role: 'field', groupId: currentUser.groupId },
-        { $set: { categories: currentUser.categories } }
-      );
-      console.log(`📡 Propagate nuove categorie (singolo set) al gruppo ${currentUser.groupId}`);
-    }
-
-    // 🧩 CASO 3 — aggiornamento icona singola
-    else if (req.body.category && req.body.icon) {
-      console.log("🎯 Modalità SINGOLA ICON UPDATE:", req.body);
-      const { category, icon } = req.body;
-
-      const result = await User.updateOne(
-        { _id: currentUser._id, "categories.name": category },
-        { $set: { "categories.$.icon": icon || "red" } }
-      );
-
-      console.log("📌 Aggiornamento singola categoria:", result);
-      const updatedUser = await User.findById(currentUser._id);
-      updatedCategories = updatedUser.categories;
-
-      await User.updateMany(
-        { role: 'field', groupId: currentUser.groupId },
-        { $set: { categories: updatedCategories } }
-      );
-      console.log(`📡 Propagate nuove icone singole ai field del gruppo ${currentUser.groupId}`);
-      // Aggiorna category dei punti per il nuovo nome/emoji
-      // ⛔ Cancella punti con categorie NON più valide
-const validCategoryNames = updatedCategories.map(c => c.name);
-
-deleteResult = await PointModel.deleteMany({
-  groupId: currentUser.groupId,
-  category: { $nin: validCategoryNames }
-});
-
-console.log(
-  `🧹 Eliminati ${deleteResult.deletedCount} punti con categorie obsolete`
+router.post(
+  '/update-categories',
+  isAuthenticated,
+  onlyOffice,
+  categoryController.updateCategories
 );
 
-      // 1️⃣ Creiamo una mappa dai vecchi nomi ai nuovi nomi/icone
-const oldToNewMap = {};
-updatedCategories.forEach(c => {
-  // Se hai i vecchi nomi li metti qui, altrimenti mappa nome → stesso nome
-  oldToNewMap[c.name] = c.name; // se cambi solo l'emoji ma il nome resta, basta così
-});
-
-// 2️⃣ Recuperiamo tutti i punti del gruppo
-const pointsToUpdate = await Point.find({ groupId: currentUser.groupId });
-
-// 3️⃣ Aggiorniamo lato JS
-for (let p of pointsToUpdate) {
-  if (oldToNewMap[p.category]) {
-    // assegna il nuovo nome se cambia, e la nuova icona se vuoi
-    p.category = oldToNewMap[p.category];
-    // Se vuoi aggiornare anche l’icona direttamente:
-    const newCat = updatedCategories.find(c => c.name === p.category);
-    if (newCat) {
-      p.icon = newCat.icon;
-    }
-    await p.save();
-  }
-}
-console.log(`📌 Aggiornate categorie e icone dei punti per il gruppo ${currentUser.groupId}`);
-    }
-    else {
-      console.warn("⚠️ Formato req.body non riconosciuto:", req.body);
-      return res.status(400).json({ success: false, message: "Formato dati non valido" });
-    }
-    console.log("✅ Categorie aggiornate FINAL:", updatedCategories);
-    return res.json({ success: true, 
-      categories: updatedCategories,
-      deletedPoints: deleteResult.deletedCount  // numero punti eliminati
-    });
-
-
-      } catch (err) {
-        console.error("❌ Errore update-categories:", err);
-        res.status(500).json({ success: false, message: "Errore server" });
-      }
-    });
 
 // GET addParcelle
 router.get("/addParcelle", isAuthenticated, async (req, res) => {
@@ -1578,348 +902,14 @@ router.post("/service/addPoint", uploadSingle, async (req, res) => {
 
   }
 });
-// Gestisce la ricezione del punto dal form
-router.post('/addPoint', isAuthenticated, onlyField, uploadSingle, async (req, res) => {
-  
-    if (!req.session.user) {
-    console.warn("❌ Utente non autenticato nella sessione");
-    return res.status(401).json({ message: "Utente non autenticato" });
-  }
-  try {
-    console.log("\n=============================");
-    console.log("📍 NUOVA RICHIESTA /addPoint");
-    console.log("=============================\n");
-    const userId = req.session.user?._id;
-    const groupId = req.session.user?.groupId;
-    // ✅ VALIDAZIONE SUBITO
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
-      console.error("❌ userId non valido:", userId);
-      return res.status(400).json({ message: "userId non valido" });
-    }
-    console.log("👤 userId:", userId);
-    console.log("🏷️ groupId dalla sessione:", groupId);
-    console.log("📷 File ricevuto:", req.file ? req.file.filename : "❌ nessun file");
-   
-      let {
-        name,
-        point,
-        category,
-        description,
-        serviceType
-      } = req.body;
 
-    // Recupera utente field
-    const fieldUser = await getUserById(userId);
-    if (!fieldUser) {
-      console.warn("❌ Nessun utente field trovato");
-      return res.status(401).json({ message: "Utente non trovato" });
-    }
-    console.log("✅ Utente trovato:", fieldUser.email, "| groupId:", fieldUser.groupId);
-     
-    // 🔍 Recupera il gruppo
-const group = await Group.findOne({ groupId: groupId });
-
-console.log("🧪 GROUP MOBILE SERVICE:", {
-  groupType: group?.groupType,
-  services: group?.services
-});
-
-if (!group) {
-  console.warn("❌ Nessun gruppo trovato con groupId:", groupId);
-  return res.status(400).json({ message: "Gruppo non trovato" });
-}
-
-let initialStatus;
-
-if (group.groupType === "mobile-service") {
-
-  // Quick-add : determina il servizio dal gruppo
-  if (!serviceType && name === "📍 Point rapide") {
-
-    if (group.services?.livrer) {
-      serviceType = "livrer";
-      initialStatus = "a_livrer";
-    }
-
-    if (group.services?.collecter) {
-      serviceType = "collecter";
-      initialStatus = "a_collecter";
-    }
-  }
-
-  // Punto normale con serviceType già indicato
-  if (serviceType === "livrer") {
-    initialStatus = "a_livrer";
-  }
-
-  if (serviceType === "collecter") {
-    initialStatus = "a_collecter";
-  }
-}
-
-console.log("🏷️ Piano del gruppo:", group.plan);
-
-// 🧩 Form Observation configurato per questo gruppo
-let observationForm = null;
-
-if (group.groupType === "observation") {
-
-  observationForm = await ObservationForm.findOne({ groupId });
-
-  if (observationForm) {
-    console.log("🧩 ObservationForm trouvé:", observationForm._id);
-  } else {
-    console.log("🧩 Aucun ObservationForm configuré — champs personnalisés facultatifs");
-  }
-}
-
- const observationData = req.body.observation || {};
-
-// 🔐 Valida e normalizza i campi Observation
-let cleanObservationData = {};
-
-if (group.groupType === "observation" && observationForm) {
-
-  for (const field of observationForm.fields) {
-
-    const fieldName = field.name;
-
-    // Il Field ha inviato questo campo?
-    const hasValue = Object.prototype.hasOwnProperty.call(
-      observationData,
-      fieldName
-    );
-
-    // Campo obbligatorio
-    if (field.required && !hasValue) {
-      return res.status(400).json({
-        success: false,
-        message: `Le champ "${field.label}" est obligatoire.`
-      });
-    }
-
-    // Se non è stato inviato e non è obbligatorio,
-    // non lo aggiungiamo agli attributes
-    if (!hasValue) {
-      continue;
-    }
-
-    let value = observationData[fieldName];
-
-    // 🔢 NUMBER
-    if (field.type === "number") {
-
-      if (value === "") {
-        value = null;
-      } else {
-        value = Number(value);
-
-        if (Number.isNaN(value)) {
-          return res.status(400).json({
-            success: false,
-            message: `Valeur invalide pour "${field.label}".`
-          });
-        }
-      }
-    }
-
-    // ☑️ BOOLEAN
-    else if (field.type === "boolean") {
-
-      if (value === true || value === "true") {
-        value = true;
-      } else if (value === false || value === "false") {
-        value = false;
-      } else {
-        return res.status(400).json({
-          success: false,
-          message: `Valeur invalide pour "${field.label}".`
-        });
-      }
-    }
-
-    // 🔤 TEXT
-    else if (field.type === "text") {
-      value = String(value);
-    }
-
-    // 📋 SELECT
-    else if (field.type === "select") {
-
-      value = String(value);
-
-      if (
-        field.options &&
-        field.options.length > 0 &&
-        !field.options.includes(value)
-      ) {
-        return res.status(400).json({
-          success: false,
-          message: `Valeur non autorisée pour "${field.label}".`
-        });
-      }
-    }
-
-    cleanObservationData[fieldName] = value;
-  }
-}
-
-console.log("🧩 Observation data ricevuta:", observationData);
-console.log("🧹 Observation data pulita:", cleanObservationData);
-console.log("🧾 Tutto il body ricevuto:", req.body);
-
-// 🔐 Controllo limite piano (1 punto = 1)
-const planCheck = await checkPlanLimit(userId, groupId, 1);
-
-// 🔎 LOG DI DEBUG (fondamentale)
-console.log("🧪 PLAN CHECK ADD POINT:", {
-  allowed: planCheck.allowed,
-  plan: planCheck.plan,
-  planLimit: planCheck.planLimit,
-  pointsCount: planCheck.pointsCount,
-  parcellePointsCount: planCheck.parcellePointsCount,
-  totalUsedAfter: planCheck.totalUsed
-});
-
-if (!planCheck.allowed) {
-  return res.status(403).json({
-    success: false,
-    message: `Limite de points atteinte pour le plan ${planCheck.plan}.`
-  });
-}
- 
-  // Cerca office dello stesso gruppo
-  // 1️⃣ Recuperi l’office del gruppo
-    const office = await User.findOne({ role: "office", groupId: fieldUser.groupId });
-    if (!office) {
-      console.warn("❌ Nessun office trovato per il gruppo:", fieldUser.groupId);
-      return res.status(400).json({ message: "Nessun office trovato per il tuo gruppo" });
-    }
-    console.log("✅ Office trovato:", office.email);
- 
-    // ✅ Validazione categoria CENTRALIZZATA
-    let categoryData;
-    try {
-      categoryData = validateCategory(office, category);
-    } catch (err) {
-      return res.status(400).json({
-        success: false,
-        message: err.message
-      });
-    }
-
-    const { name: cleanCategory, icon } = categoryData;
-    console.log("🧪 RAW POINT:", point);
-    console.log("🧪 TYPEOF POINT:", typeof point);
-// ✅ Parsing GeoJSON CENTRALIZZATO
-const { lng, lat } = parsePointGeoJSON(point);
-
-console.log("📍 Coordinate salvate:", { lng, lat });
-  // 🔍 LOG EXTRA prima della creazione del punto
-console.log("\n=============================");
-console.log("📍 PREPARAZIONE NUOVO PUNTO");
-console.log("=============================");
-console.log("Nome:", name);
-console.log("Categoria:", cleanCategory);
-console.log("dESCRIZIONE:", description);
-console.log("Coordinate [lng, lat]:", [lng, lat]);
-console.log("File immagine:", req.file ? req.file.filename : "❌ nessun file");
-console.log("GroupId:", groupId || fieldUser.groupId);
-console.log("Icon:", icon);
-
-  // ✅ Crea il punto nel DB
-const newPoint = await PointModel.create({
-
-    user: userId,
-    source: "field",
-
-    name,
-    category: cleanCategory,
-    description,
-
-    coordinates: [lng, lat],
-
-    image: req.file ? `/uploads/${req.file.filename}` : null,
-
-    groupId: groupId || fieldUser.groupId || null,
-
-    icon,
-
-    serviceType: group.groupType === "mobile-service"
-        ? serviceType
-        : undefined,
-
-    status: initialStatus,
-
-    attributes: cleanObservationData
-});
-
-  fieldUser.xp = await PointModel.countDocuments({ user: fieldUser._id });
-  if (!fieldUser.pseudonyme) {
-    fieldUser.pseudonyme = fieldUser.email;
-  }
-  await fieldUser.save();
-  req.session.user.xp = fieldUser.xp;
-
-  console.log("✅ NUOVO PUNTO CREATO:", {
-    id: newPoint._id.toString(),
-    name: newPoint.name,
-    source: newPoint.source,
-    category: newPoint.category,
-    description: newPoint.description,
-    coordinates: newPoint.coordinates,
-    groupId: newPoint.groupId,
-    user: newPoint.user.toString(),
-    image: newPoint.image,
-    attributes: newPoint.attributes,
-    serviceType: newPoint.serviceType,
-    status: newPoint.status
-  });
-
-// 🔹 Conteggio corretto dei punti del field
-const userPointsCount = await PointModel.countDocuments({ user: fieldUser._id });
-console.log(`🧮 PUNTI FIELD aggiornati: ${userPointsCount}`);
-
-  // 🔹 Salva la sessione PRIMA della risposta
-  req.session.save(err => {
-    if (err) {
-      console.error("❌ Errore salvataggio sessione:", err);
-      return res.status(500).json({ message: "Errore salvataggio sessione" });
-    }
-
-const safePoint = {
-  _id: newPoint._id.toString(),
-  name: newPoint.name,
-  createdAt: newPoint.createdAt,
-  category: newPoint.category,
-  description: newPoint.description,
-  coordinates: newPoint.coordinates,
-  icon: newPoint.icon,
-  user: {
-  _id: newPoint.user.toString(),
-  pseudonyme: fieldUser.pseudonyme
-},
-  image: newPoint.image || null,
-  groupId: newPoint.groupId || null,
-    attributes: newPoint.attributes,
-    serviceType: newPoint.serviceType,
-status: newPoint.status,
-};
-
-return res.status(200).json({
-  success: true,
-  message: "Point saved!",
-  point: safePoint,
-  xp: fieldUser.xp,
-  newBadge: null
-});
-  });
-
-} catch (err) {
-  console.error("❌ ERRORE GENERALE in /addPoint:", err);
-  return res.status(500).json({ message: "Errore interno del server" });
-}
-});   // <--- CHIUSURA del router.post(...)
+router.post(
+  '/addPoint',
+  isAuthenticated,
+  onlyField,
+  uploadSingle,
+  pointController.addPoint
+);
 
 router.get("/pricing", (req, res) => {
     const user = req.session.user;
@@ -1980,131 +970,12 @@ req.session.save(() => {
 });
 
 // ✅ Gestisce la ricezione della parcella dal form
-router.post("/ajoute_parcelle", isAuthenticated, onlyField, async (req, res) => {
-  try {
-    const userId = req.session.user?._id;
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
-  console.error("❌ userId non valido:", userId);
-  return res.status(400).json({ message: "userId non valido" });
-}
-    const { name, polygon, category } = req.body;
-    console.log("🧾 Body ricevuto per parcella:", req.body);
-    if (!name || !polygon) {
-      return res.status(400).json({ message: "Tutti i campi sono obbligatori" });
-    }
-    // Recupera l’utente field loggato
-    const fieldUser = await User.findById(userId);
-    if (!fieldUser) {
-      return res.status(401).json({ message: "Utente non trovato" });
-    }
-        // 🔹 Recupera il gruppo
-    const group = await Group.findOne({ groupId: fieldUser.groupId });
-    if (!group) {
-      return res.status(400).json({ message: "Gruppo non trovato" });
-    }
-
-console.log("🏷️ Piano del gruppo:", group.plan);
-    // Cerca l’office del suo stesso gruppo
-    const office = await User.findOne({
-      role: "office",
-      groupId: fieldUser.groupId
-    });
-    if (!office) {
-      return res.status(400).json({ message: "Nessun office trovato per il tuo gruppo" });
-    }
-// ✅ Validazione categoria CENTRALIZZATA
-let categoryData;
-try {
-  categoryData = validateCategory(office, category);
-} catch (err) {
-  return res.status(400).json({
-    success: false,
-    message: err.message
-  });
-}
-const { name: cleanCategory, icon } = categoryData;
- let geometry, newParcelleVertices, area, buildingPercent = 0;
-try {
-  const parsed = parsePolygonGeoJSON(polygon);
-  geometry = parsed.geometry;
-
-    // 👇 AGGIUNGI QUI
-  area = turf.area(geometry);
-
-  const buildings = loadBuildings();
-  let totalBuildingsArea = 0;
-
-// per ogni edificio...
-for (const building of buildings.features) {
-   // centro dell'edificio
-    const center = turf.centroid(building);
-    // qui in seguito controlleremo se è nella parcella
-
-       // è dentro la parcella?
-    const inside = turf.booleanPointInPolygon(center, geometry);
-
-       if (inside) {
-        const areaBuilding = turf.area(building);
-        totalBuildingsArea += areaBuilding;
-    }
-}
-
-// calcolo della percentuale
- buildingPercent = (totalBuildingsArea / area) * 100;
-console.log("🏢 Area bâtiments:", totalBuildingsArea);
-console.log("🏢 % bâtiments:", buildingPercent.toFixed(2), "%");
-console.log("🏢 % bâtiments:", buildingPercent);
-  console.log("📐 Area parcella:", area, "m²");
-  console.log(
-    "🏢 Bâtiments caricati:",
-    buildings.features.length
-);
-
-  newParcelleVertices = parsed.verticesCount;
-} catch (err) {
-  return res.status(400).json({
-    success: false,
-    message: err.message
-  });
-}
-  const planCheck = await checkPlanLimit(
-  userId,
-  fieldUser.groupId,
-  newParcelleVertices
-);
-
-console.log("🧪 PLAN CHECK PARCELLE:", planCheck);
-if (!planCheck.allowed) {
-  return res.status(403).json({
-    success: false,
-    code: "PLAN_LIMIT_REACHED",
-    message: `Limite de points atteinte pour le plan ${planCheck.plan}.`  });
-}
-    // Salvataggio nel DB
-    await ParcelleModel.create({
-      user: userId,
-      name,
-      category: cleanCategory,
-      icon,            // ✅ SALVATA
-      geometry,
-      area,  
-      buildingPercent,
-      groupId: fieldUser.groupId,
-    });
-    console.log("👉 groupId usato per la nuova parcella:", fieldUser.groupId);
-
-    req.session.message = {
-      type: "success",
-      message: "Parcella aggiunta con successo!"
-    };
-
-    res.status(200).json({ success: true, message: "Parcella salvata!" });
-
-  } catch (err) {
-    console.error("❌ Errore nel salvataggio della parcella:", err);
-    res.status(500).json({ message: "Errore interno del server" });
-  }
-});
+    router.post(
+      '/ajoute_parcelle',
+      isAuthenticated,
+      onlyField,
+      parcelleController.addParcelle
+    );
 
 
 router.delete('/points/:pointId', isAuthenticated, onlyField, async (req, res) => {
@@ -2449,6 +1320,7 @@ router.post(
         }
     }
 );
+
 router.post(
   '/points/:pointId/livrer',
   isAuthenticated,

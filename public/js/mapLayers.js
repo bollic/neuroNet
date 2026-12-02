@@ -1,10 +1,7 @@
 
-
-
 // public/js/mapLayers.js
 
 const layers = {};
-
 
 async function loadGeoJsonLayer(map, name, file, options = {}) {
 

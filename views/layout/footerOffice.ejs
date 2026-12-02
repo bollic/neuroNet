@@ -4,8 +4,7 @@
  <div class="flex justify-around items-center py-2 text-sm">
 
 
-  <div class="flex flex-wrap items-center justify-center gap-2 px-2">
-
+<div class="flex flex-wrap items-center justify-center gap-6 px-2">
       <!-- 📐 Parcelles -->
         <a href="/indexOfficeParcelle" class="text-center flex flex-col items-center py-1">
           <i class="fas fa-draw-polygon text-lg text-green-600"></i>
@@ -17,7 +16,20 @@
           <i class="fas fa-map-pin text-lg text-indigo-600"></i>
           <span class="text-xs">Signalements</span>
         </a>
-   
+        <!-- 🌍 Carte publique -->
+          <% if (typeof group !== "undefined" && group && group.isPublic === true) { %>
+
+            <a href="/openZoneGeo/<%= group.groupId %>"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-center flex flex-col items-center py-1">
+
+              <i class="fas fa-globe text-lg text-blue-600"></i>
+              <span class="text-xs">Carte publique</span>
+
+            </a>
+
+          <% } %>
   </div>
     
   </div>

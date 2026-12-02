@@ -1,5 +1,5 @@
 
-
+// public/js/popupMod.js
 // Adding nametag labels to all popup-able leaflet layers
 const sourceTypes = ['Layer','Circle','CircleMarker','Marker','Polyline','Polygon','ImageOverlay','VideoOverlay','SVGOverlay','Rectangle','LayerGroup','FeatureGroup','GeoJSON']
 

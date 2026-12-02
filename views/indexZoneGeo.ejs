@@ -5,52 +5,15 @@
   window.APP_VIEW = "<%= mode %>";
   window.APP_MODE = "<%= mode %>";
   window.GROUP_TYPE = "<%= group.groupType %>";
+
+  window.OBSERVATION_FIELDS = <%- JSON.stringify(
+    typeof observationForm !== "undefined" && observationForm
+        ? observationForm.fields.map(field => ({
+            name: field.name,
+            label: field.label
+        }))
+        : []).replace(/</g, '\\u003c') %>;
 </script>
-<style>
-  html, body { height: 100% }
-#map {
-  width: 100%;
-  height: 100vh;
-}
-  .leaflet-container {
-  z-index: 0 !important;
-}
-/* ================================
-   LISTA POINTS — DESKTOP
-   ================================ */
-
-.leaflet-top.leaflet-left .legend {
-    margin-top: 50px !important;
-}
-</style>
-
-<style>
-#form-panel {
-  max-height: calc(100vh - 140px);
-  bottom: 100px;
-  overflow-y: auto;
-  padding-bottom: 20px;
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
-}
-
-@media (max-width: 767px) {
-  #form-panel {
-     padding-bottom: 20px;
-  }
-}
-</style>
-<style>
-/* Forza la visualizzazione delle emoji nei marker personalizzati */
-.leaflet-div-icon {
-  background: none !important;
-  border: none !important;
-}
-.leaflet-div-icon div {
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  text-align: center;
-}
-</style>
 
 <style>
   #group-feed {
@@ -59,35 +22,16 @@
   }
 </style>
 <link rel="stylesheet" href="/css/map.css">
-<style>
-  .floating-btn {
-  bottom: calc(7rem + env(safe-area-inset-bottom));
-}
-footer {
-  padding-bottom: env(safe-area-inset-bottom);
-}
-</style>
-
-<style>
-    #map-section {
-      min-height: 0;
-  }
-    footer {
-      width: 100%;
-    }
-</style>
+<link rel="stylesheet" href="/css/activityPanel.css">
+<link rel="stylesheet" href="/css/indexZoneGeo.css">
    <!-- 1: inizio flex -->
 <div class="flex flex-row flex-1 min-h-0">
 <!-- 2: drawer -->
-  
       <!-- Contenuto principale (mappa) -->
 <div class="drawer drawer-start drawer-mobile md:drawer-open flex-1 min-h-0">
-
-     <input id="my-drawer" type="checkbox" class="drawer-toggle" />
-    
+     <input id="my-drawer" type="checkbox" class="drawer-toggle" />  
           <!-- CONTENUTO PRINCIPALE -->
          <div class="drawer-content relative flex-1 min-h-0">
-
             <!-- Pulsante toggle sempre visibile -->
               <% if (mode === "field") { %> 
               <!-- 👋 ONBOARDING -->
@@ -101,108 +45,22 @@ footer {
                 <% } %>
                   <!-- 3:  unica mappa -->
             <div id="content-sections" class="relative w-full">
-
                     <!-- Informations du groupe -->
-
               <!-- 🗺️ MAPPA -->
           <div id="map-section" class="relative flex-1">
           <div id="map" class="w-full h-full"></div>
-
-             <!-- MENU MOBILE -->
-          <div class="fixed top-36 left-4 z-[3000] md:hidden">
-            <button
-              id="search-btn"
-              class="bg-white rounded-full w-12 h-12 shadow-lg">
-              🔍
-            </button>
-          </div>
+<% if (mode === "open") { %>
+  <!-- Pannello ultime osservazioni -->
+    <%- include('partials/activityPanel') %>
+<% } %>
+ 
         <%- include('partials/layerControls') %>
-
-        <% if (mode === "field") { %>
-              <div class="absolute top-4 right-4 z-[2000]">
-              <button id="profile-btn"
-                class="bg-white shadow-lg rounded-full
-                      w-12 h-12
-                      flex items-center justify-center">
-
-                <div class="w-8 h-8 rounded-full
-                            bg-purple-500 text-white
-                            flex items-center justify-center
-                            text-sm font-semibold">
-              <% if (user) { %>
-                  <%= user.pseudonyme.charAt(0).toUpperCase() %>
-              <% } %>
-          </div>
-
-        </button>
-              </div>     
-              
-                <div id="profile-panel"
-                      class="hidden absolute top-14 right-4 z-[2000]
-                            w-56 rounded-2xl
-                            bg-white/95 backdrop-blur-xl
-                            shadow-xl border border-gray-100
-                            p-3 text-sm">
-                    <% if (user) { %>
-                    <div class="flex items-center gap-2 mb-3">
-                      <i class="fas fa-envelope text-gray-400"></i>
-                      <span class="text-gray-700 truncate">
-                        <%= user.pseudonyme %>
-                      </span>
-                    </div>
-                  <% } %>
-
-                  <% if (group) { %>
-                    <div class="flex items-center gap-2 mb-3">
-                      <i class="fas fa-users text-gray-400"></i>
-                      <span class="text-gray-700"><%= group.name %></span>
-                    </div>
-                  <% } %>
-
-                  <div class="h-px bg-gray-100 my-2"></div>
-
-                  <% if (user) { %>
-                    <a href="/logout"
-                      class="flex items-center gap-2 text-blue-600 mb-2">
-                      <i class="fas fa-sign-out-alt"></i>
-                      Déconnexion
-                    </a>
-
-                    <form method="POST" action="/delete_account"
-                      onsubmit="return confirm('Êtes-vous sûr ?');">
-
-                      <button class="flex items-center gap-2 text-red-600">
-                        <i class="fas fa-trash"></i>
-                        Supprimer
-                      </button>
-                    </form>
-                  <% } %>
-                </div>
+        <% if (mode === "field") { %>     
+            <%- include('partials/profilePanel') %>
         <% } %>
-
           </div>
-
-            <div id="search-panel"
-                class="hidden fixed
-                        top-28  bottom-16 left-4
-                        z-[3500]
-                        w-56                        
-                        overflow-y-auto
-                        bg-white                      
-                        rounded-xl
-                        shadow-xl
-                        p-3">
-                      <button id="close-search"
-                        class="absolute top-2 right-3 text-xl font-bold">
-                        ✕</button>
-              <%- include('partials/tablePoints', { tableId: 'main-table-mobile' }) %>
-
-            </div>
-
-
+          <%- include('partials/searchPanel') %>
         </div>
-
-
           <div id="map-hint"
               class="hidden fixed top-24 left-1/2 -translate-x-1/2
                       max-w-[90vw]
@@ -212,53 +70,23 @@ footer {
                       text-center
                       z-[4000]">
           </div>
-
             <% if (mode === "field") { %> 
-                <div id="form-panel"
-                    class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 
-                    w-[95%] sm:w-[90%] max-w-md 
-                    bg-white shadow-xl z-[2000] p-2 rounded-2xl">   
-                    <button id="close-form-btn">✕</button>
-
-                        <h3 id="form-title">Nouveau Signalement</h3>
-
-                  <%- include('partials/addPointForm.ejs') %>
-                </div>
-            
-
+              <%- include('partials/addPointPanel') %>
                 <!-- 🔴 Pulsante Add Point centrato sopra il footer -->
-            <button
-              id="open-add-point"
-              class="fixed bottom-28 left-1/2 -translate-x-1/2
-              z-10 bg-white border border-gray-300 rounded-full
-              px-4 py-3 shadow-lg hover:scale-110 transition-transform
-              flex items-center gap-2">
 
-              <span class="text-base">📍</span>
-
-              <span class="text-sm font-medium text-gray-700">
-                Ajouter
-              </span>
-
-            </button>
-            <button
-              id="quick-add-point"
-              class="fixed bottom-44 left-1/2 -translate-x-1/2
-              z-10 bg-yellow-400 rounded-full
-              px-4 py-3 shadow-lg hover:scale-110 transition-transform
-              flex items-center gap-2">
-
-              <span>⚡</span>
-
-              <span class="text-sm font-medium">
-                Point rapide
-              </span>
-
-            </button>
-
-                <% } %>
-
-                  
+        <button
+        id="quick-add-point"
+        type="button"
+        aria-label="Point rapide"
+        title="Point rapide"
+        style="background-color: #facc15;"
+        class="fixed bottom-20 left-1/2 -translate-x-1/2
+       z-[3000] w-9 h-9 bg-yellow-400
+       rounded-full shadow-md
+       flex items-center justify-center">
+        <i class="fas fa-bolt"></i>
+      </button>
+                <% } %>              
           </div>
           <!-- /drawer-content -->
           <!-- Sidebar- a sinistra -->
@@ -270,57 +98,16 @@ footer {
             </aside>
           </div><!-- /drawer-side -->
     </div> <!-- /drawer -->
-    <!-- 🕸️ Pulsante toggle drawer (resta sopra tutto) -->
+    <!-- 🕸️ Pulsante toggle drawer (resta sopra tutto) -->   
+        <% if (mode === "field") { %>
+          <!-- 📍 Geolocalizzazione utente field -->
+          <button id="use-my-location"
+                  class="fixed bottom-28 right-4 z-[3000] bg-white border border-gray-300 rounded-full p-3 shadow-lg hover:scale-110 transition-transform">
+            <i class="fas fa-crosshairs text-gray-700 text-xl"></i>
+          </button>
+        <% } %>
 
-    <!-- 📍 Pulsante geolocalizzazione -->
-    <button id="use-my-location"
-            class="fixed bottom-28 right-4 z-[3000] bg-white border border-gray-300 rounded-full p-3 shadow-lg hover:scale-110 transition-transform">
-      <i class="fas fa-crosshairs text-gray-700 text-xl"></i>
-    </button>
-
-    <!-- 👥 Toggle punti gruppo -->
-     <% if (mode === "field") { %>
-    <div class="fixed bottom-60 right-4 z-[3000] flex items-center gap-2 text-xs bg-white/90 backdrop-blur px-3 py-2 rounded-full shadow-lg">
-      <span>👥 Groupe</span>
-      <input type="checkbox" id="toggleGroupPoints" 
-      class="toggle toggle-primary toggle-sm"
-       />
-    </div>
-    <% } %>
-          <!-- 👤 PROFILO (inizialmente nascosto) -->
-      <%# include('partials/profileSection', { user: user, referenteOffice: referenteOffice }) %>
- 
-  <script>
-
-// Apertura / chiusura pannello con la lente
-document.getElementById("search-btn")
-  ?.addEventListener("click", () => {
-
-    document
-      .getElementById("search-panel")
-      ?.classList.toggle("hidden");
-
-    document
-      .getElementById("search-label")
-      ?.classList.toggle("hidden");
-
-  });
-
-// Chiusura con la X
-document.getElementById("close-search")
-  ?.addEventListener("click", () => {
-
-    document
-      .getElementById("search-panel")
-      ?.classList.add("hidden");
-
-    document
-      .getElementById("search-label")
-      ?.classList.add("hidden");
-
-  });
-
-</script>
+    <script src="/js/features/points/pointsPanel.js" defer></script>
         <!-- Sidebar- a sinistra -->
              <!-- partials/tablePoints.ejs -->
     <!-- Fine .container-fluid -->
@@ -335,239 +122,25 @@ document.getElementById("close-search")
      console.log("🧪 PLAN UX:", window.planUX);
 <% } %>
       window.CATEGORIES = <%- JSON.stringify(categories || []) %>;
-
     </script>
-
+       <% if (mode === "open") { %>
+            <script src="/js/activityPanel.js" defer></script>
+       <% } %>
 </div> <!-- 🔒 chiusura flex-row -->
 <!-- ✅ MODAL EDIT (DaisyUI) -->
-<input type="checkbox" id="edit-modal" class="modal-toggle" />
-    <% if (mode === "field") { %> 
-        <div class="modal">
-          <div class="modal-box max-h-[85vh] overflow-y-auto">
-
-            <h3 class="font-bold text-lg mb-4">
-              Modifier
-            </h3>
-
-            <!-- Nom -->
-            <div class="form-control mb-3">
-              <label class="label">
-                <span class="label-text">Nom</span>
-              </label>
-
-              <input
-                id="edit-name"
-                type="text"
-                class="input input-bordered input-sm w-full"
-              />
-            </div>
-
-
-            <!-- Catégorie -->
-            <div class="form-control mb-3">
-              <label class="label">
-                <span class="label-text">Catégorie</span>
-              </label>
-
-              <select
-                id="edit-category"
-                class="select select-bordered select-sm w-full">
-
-                <% categories.forEach(function(cat) { %>
-                  <option value="<%= cat.name %>">
-                    <%= cat.icon %> - <%= cat.name %>
-                  </option>
-                <% }); %>
-
-              </select>
-            </div>
-
-
-            <!-- Description -->
-            <div class="form-control mb-4">
-              <label class="label">
-                <span class="label-text">Description</span>
-              </label>
-
-              <textarea
-                id="edit-description"
-                class="textarea textarea-bordered w-full"></textarea>
-            </div>
-
-
-            <!-- Champs dynamiques Observation -->
-            <% if (
-              group.groupType === "observation" &&
-              observationForm &&
-              observationForm.fields &&
-              observationForm.fields.length
-            ) { %>
-
-              <div class="divider">
-                Observations
-              </div>
-
-              <div id="edit-observation-fields">
-
-                <% observationForm.fields.forEach(function(field) { %>
-
-                  <div class="form-control mb-3">
-
-                    <label class="label">
-                      <span class="label-text">
-                        <%= field.label %>
-
-                        <% if (field.required) { %>
-                          <span class="text-error">*</span>
-                        <% } %>
-                      </span>
-                    </label>
-                    <% if (field.type === "text") { %>
-
-                      <input
-                        type="text"
-                        class="input input-bordered input-sm w-full edit-observation-field"
-                        data-field-name="<%= field.name %>"
-                      />
-                    <% } else if (field.type === "number") { %>
-
-                      <input
-                        type="number"
-                        class="input input-bordered input-sm w-full edit-observation-field"
-                        data-field-name="<%= field.name %>"
-                      />
-                    <% } else if (field.type === "boolean") { %>
-
-                      <input
-                        type="checkbox"
-                        class="checkbox edit-observation-field"
-                        data-field-name="<%= field.name %>"
-                      />
-
-
-                    <% } else if (field.type === "select") { %>
-
-                      <select
-                        class="select select-bordered select-sm w-full edit-observation-field"
-                        data-field-name="<%= field.name %>">
-
-                        <option value="">
-                          Sélectionner...
-                        </option>
-
-                        <% (field.options || []).forEach(function(option) { %>
-
-                          <option value="<%= option %>">
-                            <%= option %>
-                          </option>
-
-                        <% }); %>
-
-                      </select>
-
-                    <% } %>
-
-                  </div>
-
-                <% }); %>
-
-              </div>
-
-            <% } %>
-
-
-            <!-- Boutons -->
-
-            <div class="modal-action">
-
-              <button
-                onclick="saveEdit()"
-                class="btn btn-primary">
-                Modifier
-              </button>
-
-              <label
-                for="edit-modal"
-                class="btn">
-                Annuler
-              </label>
-
-            </div>
-
-          </div>
-        </div>
-    <% } %>
-<%- include('layout/footer') %>
-
-<script>
-  const openProfileBtn = document.getElementById('open-profile');
-  const goPlanBtn = document.getElementById('go-plan');
-  const mapSection = document.getElementById('map-section');
-  const profileSection = document.getElementById('profile-section');
- const btn = document.getElementById("profile-btn");
-const panel = document.getElementById("profile-panel");
-
-btn?.addEventListener("click", (e) => {
-  e.stopPropagation();
-  panel.classList.toggle("hidden");
-});
-
-// chiudi cliccando fuori
-document.addEventListener("click", () => {
-  panel?.classList.add("hidden");
-});
-  function openProfile() {
-    mapSection.classList.add('hidden');
-    profileSection.classList.remove('hidden');
-  }
-
-  function closeProfile() {
-    profileSection.classList.add('hidden');
-    mapSection.classList.remove('hidden');
-    if (window.map && typeof window.map.invalidateSize === 'function') {
-      setTimeout(() => window.map.invalidateSize(), 300);
-    }
-  }
-
-  if (openProfileBtn) openProfileBtn.addEventListener('click', openProfile);
-  if (goPlanBtn) goPlanBtn.addEventListener('click', closeProfile);
-
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeProfile();
-  });
-</script>
-<script>
-document
-  .getElementById("menu-btn")
-  ?.addEventListener("click", () => {
-
-    document
-      .getElementById("menu-panel")
-      ?.classList.toggle("hidden");
-
-  });
-</script>
-
-<script>
-
-document
-  .getElementById("start-first-point")
-  ?.addEventListener("click", () => {
-    // apre il pannello
-    document
-      .getElementById("form-panel")
-      ?.classList.remove("hidden");
-
-        // 🔥 ATTIVA selezione punto
-    window.mapState.isSelectingPoint = true;
-
-    // feedback UX
-    document.body.style.cursor = "crosshair";
-
-    alert("Cliquez sur la carte pour ajouter le point");
-});
-
-</script>
-<script type="module" src="/js/dataAuthorGeo.js" defer></script>
+<%- include('partials/editPointModal') %>
+<%- include('layout/footer', {
+  showNavigation: mode !== "open",
+   showPointActions: mode === "field",
+  closeDocument: false
+}) %>
+<% if (mode === "field") { %>
+  <script src="/js/profilePanel.js" defer></script>
+<% } %>
+<% if (mode === "field" && showWelcomeAddPoint) { %>
+  <script src="/js/onboardingAddAction.js" defer></script>
+<% } %>
+<script type="module" src="/js/pages/dataAuthorGeo.js" defer></script>
 <script type="module" src="/js/formMapIntegration.js"></script>
+</body>
+</html>

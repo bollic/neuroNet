@@ -4,3 +4,105 @@
     background-color: #ffe9a8 !important;
     transition: background-color .3s ease;
 }
+
+/* ==================================
+   MARKER DELLA MAPPA
+================================== */
+
+.point-marker-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.point-marker-icon {
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    font-size: 18px;
+}
+
+.point-marker-icon--mine {
+    background: #3b82f6;
+    border: 2px solid #2563eb;
+    opacity: 1;
+}
+
+.point-marker-icon--other {
+    background: #ffffff;
+    border: 2px solid #9ca3af;
+    opacity: 0.85;
+}
+
+.point-popup {
+    min-width: 120px;
+}
+
+.point-popup-description {
+    margin-top: 6px;
+    font-style: italic;
+}
+
+.point-popup-image {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Campi dinamici Observation */
+.point-popup-observation-field {
+    margin-top: 5px;
+}
+
+/* Stato Mobile-service */
+.point-popup-status {
+    margin-top: 8px;
+}
+
+.point-popup-status-value {
+    font-weight: 600;
+}
+
+.point-popup-status--completed {
+    color: #16a34a;
+}
+
+.point-popup-status--delivery {
+    color: #2563eb;
+}
+
+.point-popup-status--collection {
+    color: #d97706;
+}
+
+footer.public-map-footer {
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, calc(100vw - 32px));
+  border-radius: 20px;
+  padding: 8px;
+  z-index: 5000;
+}
+
+
+/* ==================================
+   ICONE LEAFLET CON EMOJI
+================================== */
+
+.leaflet-div-icon {
+  background: none !important;
+  border: none !important;
+}
+
+.leaflet-div-icon div {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji",
+               "Noto Color Emoji", sans-serif;
+  text-align: center;
+}

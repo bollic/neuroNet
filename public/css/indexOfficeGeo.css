@@ -1,0 +1,31 @@
+
+
+/* public/css/indexOfficeGeo.css */
+html,
+body {
+  height: 100%;
+}
+
+#map {
+  height: 65vh;
+}
+
+.leaflet-container {
+  z-index: 0 !important;
+}
+
+/* DataTable su smartphone */
+@media (max-width: 640px) {
+  .dataTables_length,
+  .dataTables_info,
+  .dataTables_paginate,
+  .dataTables_filter {
+    display: none;
+  }
+
+  #main-table th,
+  #main-table td {
+    padding: 0.15rem !important;
+    font-size: 0.8rem;
+  }
+}

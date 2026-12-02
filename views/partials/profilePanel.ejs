@@ -1,0 +1,56 @@
+   
+<!-- views/partials/profilePanel.ejs -->     
+
+<!-- Pulsante viola del profilo -->
+
+<div id="profile-panel"
+     class="hidden fixed bottom-20 right-4 z-[3000]
+            w-56 rounded-2xl
+            bg-white
+            shadow-xl border border-gray-100
+            p-3 text-sm">
+                    <% if (user) { %>
+                    <div class="flex items-center gap-2 mb-3">
+                      <i class="fas fa-envelope text-gray-400"></i>
+                      <span class="text-gray-700 truncate">
+                        <%= user.pseudonyme %>
+                      </span>
+                    </div>
+                  <% } %>
+
+                  <% if (group) { %>
+                    <div class="flex items-center gap-2 mb-3">
+                      <i class="fas fa-users text-gray-400"></i>
+                      <span class="text-gray-700"><%= group.name %></span>
+                    </div>
+                  <% } %>
+
+                  <div class="h-px bg-gray-100 my-2"></div>
+
+<% if (user) { %>
+
+  <% if (group && group.isPublic === true) { %>
+    <a href="/openZoneGeo/<%= user.groupId %>"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="flex items-center gap-2 mb-3">
+      <i class="fas fa-globe"></i>
+      Carte publique
+    </a>
+  <% } %>
+                    <a href="/logout"
+                      class="flex items-center gap-2 text-blue-600 mb-2">
+                      <i class="fas fa-sign-out-alt"></i>
+                      Déconnexion
+                    </a>
+
+                    <form method="POST" action="/delete_account"
+                      onsubmit="return confirm('Êtes-vous sûr ?');">
+
+                      <button class="flex items-center gap-2 text-red-600">
+                        <i class="fas fa-trash"></i>
+                        Supprimer
+                      </button>
+                    </form>
+                  <% } %>
+                </div>

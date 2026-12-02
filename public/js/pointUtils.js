@@ -29,7 +29,147 @@ export function setUpdateMapDeps(deps) {
     userUsedGeolocation = deps.userUsedGeolocation ?? userUsedGeolocation;
     highlightTableRow = deps.highlightTableRow || highlightTableRow;
 }
-    // -------------------
+
+// ------------------------------------
+// HTML dei campi dinamici Observation
+// ------------------------------------
+function buildObservationFieldsHtml(point) {
+
+    // Solo per i gruppi Observation
+    if (window.GROUP_TYPE !== "observation") {
+        return "";
+    }
+
+    // Verifica che il punto abbia degli attributi
+    if (
+        !point.attributes ||
+        typeof point.attributes !== "object"
+    ) {
+        return "";
+    }
+
+    return Object.entries(point.attributes)
+        .filter(([key, value]) =>
+            value !== undefined &&
+            value !== null &&
+            value !== ""
+        )
+        .map(([key, value]) => {
+const field = (window.OBSERVATION_FIELDS || [])
+    .find(field => field.name === key);
+
+const displayLabel = field ? field.label : key;
+
+const escapeHtml = value => {
+    const div = document.createElement("div");
+    div.textContent = String(value);
+    return div.innerHTML;
+};
+            // Trasforma i booleani in Oui / Non
+            const displayValue =
+                typeof value === "boolean"
+                    ? (value ? "Oui" : "Non")
+                    : value;
+
+            return `
+                 <div class="point-popup-observation-field">
+                    <strong>${escapeHtml(displayLabel)} :</strong>
+${escapeHtml(displayValue)}
+                </div>
+            `;
+        })
+        .join("");
+}
+// ------------------------------------
+// HTML dello stato Mobile-service
+// ------------------------------------
+function buildMobileServiceStatusHtml(point) {
+
+    if (window.GROUP_TYPE !== "mobile-service") {
+        return "";
+    }
+
+    const isDelivery = point.serviceType === "livrer";
+
+    const isCompleted = isDelivery
+        ? point.status === "livre"
+        : point.status === "collecte";
+
+    const statusText = isDelivery
+        ? (isCompleted ? "✓ Livré" : "🔵 À livrer")
+        : (isCompleted ? "✓ Collecté" : "🟠 À collecter");
+
+        const statusClass = isCompleted
+            ? "point-popup-status--completed"
+            : (isDelivery
+                ? "point-popup-status--delivery"
+                : "point-popup-status--collection");
+
+    return `
+        <div class="point-popup-status">
+            <strong>Statut :</strong>
+            <span class="point-popup-status-value ${statusClass}">
+                ${statusText}
+            </span>
+         </div>
+    `;
+}
+// ------------------------------------
+// HTML della popup di un punto
+// ------------------------------------
+function buildPointPopupHtml(
+    point,
+    userPseudonyme,
+    collectionStatusHtml,
+    observationFieldsHtml,
+    isField,
+    isMyPoint
+) {
+
+    return `
+        <div class="point-popup">
+
+            <strong>📍 ${point.name || 'Senza nome'}</strong><br>
+
+            ${userPseudonyme ? `
+                👤 Déclarant : <strong>${userPseudonyme}</strong><br>
+            ` : ''}
+
+            ${collectionStatusHtml}
+
+            ${observationFieldsHtml}
+
+            ${
+                point.description
+                      ? `<div class="point-popup-description">
+                        📝 ${point.description}
+                       </div>`
+                    : ''
+            }
+
+            ${
+                point.image
+                    ? `<br><img src="${point.image}" class="point-popup-image">`
+                    : ''
+            }
+
+            <br><br>
+
+            ${
+                (isField && isMyPoint) ? `
+                    <button onclick="window.editPoint('${point._id}')">
+                        ✏️ Modifier
+                    </button>
+
+                    <button onclick="deletePointById('${point._id}')">
+                        🗑️ Supprimer
+                    </button>
+                ` : ''
+            }
+
+        </div>
+    `;
+}
  // -------------------
 // FUNZIONE AGGIORNA MAPPA
 // -------------------
@@ -57,9 +197,7 @@ export function updateMap() {
 
     drawnItems?.clearLayers();
     layerGroup?.clearLayers();
-   resetMarkersMap();   // JS state pulito
-     // console.log("Punto appena aggiunto:", points[points.length - 1])
-
+    resetMarkersMap();   // JS state pulito
 
     // -------------------
     // 2️⃣ Determina quali punti mostrare
@@ -83,15 +221,11 @@ export function updateMap() {
                 return false;
             }
 
-            // Comfort del punto (esempio)
-
             return true;
         });
 
     console.log("🔄 Punti filtrati:", pointsToShow);
     
-    
-   
     // -------------------
     // 3️⃣ Crea i marker
     // -------------------
@@ -107,147 +241,49 @@ export function updateMap() {
             : null;
 
         const isMyPoint = String(userId) === String(currentUserId);
-       
-       
- const isMobileService = window.GROUP_TYPE === "mobile-service";
-
-const collectionStatusHtml = isMobileService ? `
-    <div style="margin-top:8px;">
-        <strong>Statut :</strong>
-          ${
-            point.serviceType === "livrer"
-                ? (
-                    point.status === "livre"
-                        ? `<span style="color:#16a34a;font-weight:600;">✓ Livré</span>`
-                        : `<span style="color:#2563eb;font-weight:600;">🔵 À livrer</span>`
-                  )
-                : (
-                    point.status === "collecte"
-                        ? `<span style="color:#16a34a;font-weight:600;">✓ Collecté</span>`
-                        : `<span style="color:#d97706;font-weight:600;">🟠 À collecter</span>`
-                  )
-        }
-    </div>
-` : '';
-                // 👇 QUI (ESATTAMENTE QUI)
-        const bgColor = isMyPoint ? "#3b82f6" : "#ffffff";
-        const borderColor = isMyPoint ? "#2563eb" : "#9ca3af";
-        const opacity = isMyPoint ? "1" : "0.85";  
-        const iconEmoji = getIconEmoji(point);
-
-                // 🧩 Champs dynamiques Observation
-                let observationFieldsHtml = '';
-
-                if (
-                    window.GROUP_TYPE === "observation" &&
-                    point.attributes &&
-                    typeof point.attributes === "object"
-                ) {
-                    observationFieldsHtml = Object.entries(point.attributes)
-                        .filter(([key, value]) =>
-                            value !== undefined &&
-                            value !== null &&
-                            value !== ''
-                        )
-                        .map(([key, value]) => {
-                            const displayValue =
-                                typeof value === "boolean"
-                                    ? (value ? "Oui" : "Non")
-                                    : value;
-
-                            return `
-                                <div style="margin-top:5px;">
-                                    <strong>${key} :</strong> ${displayValue}
-                                </div>
-                            `;
-                        })
-                        .join('');
-                }
-  
-        const marker = L.marker([point.coordinates[1], point.coordinates[0]], {
-                    
-                        
-            icon: new L.divIcon({
-         html: `
-            <div style="
-                display:flex;
-                flex-direction:column;
-                align-items:center;
-            ">
-
-    <div style="
-        width:30px;
-        height:30px;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        border-radius:50%;
-        background:${bgColor};
-        border:2px solid ${borderColor};
-        font-size:18px;
-        opacity:${opacity};
-    ">
-        ${iconEmoji}
-    </div>
-
  
+     
+const collectionStatusHtml = buildMobileServiceStatusHtml(point);
+       const iconEmoji = getIconEmoji(point);
+        const markerClass = isMyPoint
+            ? "point-marker-icon--mine"
+            : "point-marker-icon--other";
+   const observationFieldsHtml = buildObservationFieldsHtml(point);
+        const popupHtml = buildPointPopupHtml(
+            point,
+            userPseudonyme,
+            collectionStatusHtml,
+            observationFieldsHtml,
+            isField,
+            isMyPoint
+        );
+const marker = L.marker([point.coordinates[1], point.coordinates[0]], {
 
-</div>
-`,
-            className: '',
-            iconSize: [30, 30],
-            iconAnchor: [15, 15]
-            }),
-className: ''
-            }).bindPopup(`
-            <div style="min-width:120px;">
-                <strong>📍 ${point.name || 'Senza nome'}</strong><br>
+    icon: new L.divIcon({
+        html: `
+            <div class="point-marker-wrapper">
+                <div class="point-marker-icon ${markerClass}">
+                    ${iconEmoji}
+                </div>
+            </div>
+        `,
+        className: '',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
+    }),
 
-                    ${userPseudonyme ? `
-                    👤 Déclarant : <strong>${userPseudonyme}</strong><br>
-                    ` : ''}
+    className: ''
 
-        ${collectionStatusHtml}
-        ${observationFieldsHtml}
-    ${
-      point.description
-        ? `<div style="margin-top:6px; font-style:italic;">
-            📝 ${point.description}
-           </div>`
-        : ''
-    }
+})
+.bindPopup(popupHtml)
+.addTo(pointsLayer);
 
-    ${
-      point.image
-        ? `<br><img src="${point.image}"
-             style="width:40px;height:40px;border-radius:50%;object-fit:cover;">`
-        : ''
-    }
-<br><br>
-    ${
-  (isField && isMyPoint) ? `
-     <button onclick="window.editPoint('${point._id}')">
-      ✏️ Modifier
-    </button>
-    <button onclick="deletePointById('${point._id}')">
-        🗑️ Supprimer
-    </button>
-    ` : ''
-}
-  </div>
-`).addTo(pointsLayer);
-
-//debug dopo 
 marker.on('click', (e) => {
   console.log("MARKER CLICK:", point._id);
   e.originalEvent?.stopPropagation();
     highlightTableRow(point._id);
 });
-      //  marker.on('click', () => {
-              //   console.log("🔥 CLICK MARKER:", point._id);
-                //NON RICHIAMO PIU LA FUNZ TEMPORANEAMENTE; lA RIATTIVO QUANDO FARO' apparire lista con ricerca o filtri
-                //highlightTableRow(point._id);
-      //  });
+     
         markersMap[point._id] = marker;
         return marker;
       
@@ -264,9 +300,6 @@ marker.on('click', (e) => {
         }
     }
 }
-
-// AGGIORNA LA TABELLA IN BASE AL TOGGLE
-// -------------------
 
 export function updateTable() {
 
@@ -359,39 +392,6 @@ export function updateTable() {
         $(headerMobile).addClass('declarant-header');
         $(headerDesktop).addClass('declarant-header');
 
-
-/*
-        const headerContent = `
-            <tr class="declarant-header">
-                <td colspan="2"
-                    class="bg-base-200 font-bold text-xs px-2 py-2">
-                    👤 ${authorEmail}
-                    <span class="font-normal">
-                        (${authorPoints.length})
-                    </span>
-                </td>
-            </tr>
-        `;
-
-        // Inserisce l'intestazione come riga speciale
-        const headerMobile = dtMobile.row.add([
-            headerContent,
-            ''
-        ]).node();
-
-        const headerDesktop = dtDesktop.row.add([
-            headerContent,
-            ''
-        ]).node();
-
-        $(headerMobile)
-            .addClass('declarant-header')
-            .attr('data-header', 'true');
-
-        $(headerDesktop)
-            .addClass('declarant-header')
-            .attr('data-header', 'true');
-*/
         authorPoints.forEach(point => {
 
             const userId = point.user?._id ?? point.user;

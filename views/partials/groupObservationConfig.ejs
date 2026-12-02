@@ -100,7 +100,45 @@
                     ➕ Ajouter
                   </button>
 
-                </div>
+</div>
+  <div id="observationOptionsContainer" class="hidden mt-4 pt-3 border-t border-base-300 w-full">
+
+  <label class="block text-sm font-semibold text-gray-700 mb-1">
+    Options de la liste
+  </label>
+
+  <!-- Options ajoutées -->
+  <div id="observationOptionsList" class="space-y-2 mb-2"></div>
+
+  <!-- Nouvelle option -->
+  <div class="flex items-center gap-2">
+
+    <input
+      type="text"
+      id="newObservationOption"
+      class="input input-bordered input-sm w-full"
+      placeholder="Nouvelle option"
+    />
+
+    <button
+      type="button"
+      id="addObservationOption"
+      class="btn btn-outline btn-sm"
+    >
+      ➕
+    </button>
+
+  </div>
+
+  <!-- Valeurs transmises au serveur -->
+  <input
+    type="hidden"
+    id="observationOptions"
+    name="options"
+  />
+
+</div>
+
 
             </form>
 
@@ -191,7 +229,28 @@
                         </div>
 
                       </div>
+                        <!-- 🗑️ Supprimer le champ -->
+<form
+  action="/groups/<%= groupId %>/observation-form/delete-field"
+  method="POST"
+  onsubmit="return confirm('Supprimer ce champ du formulaire ?');"
+>
 
+  <input
+    type="hidden"
+    name="fieldName"
+    value="<%= field.name %>"
+  />
+
+  <button
+    type="submit"
+    class="btn btn-error btn-outline btn-sm"
+    title="Supprimer le champ"
+  >
+    🗑️
+  </button>
+
+</form>
                     </div>
 
                   </div>
@@ -227,5 +286,129 @@
       </div>
 
     </section>
+
+<script>
+  (() => {
+
+    const observationType = document.getElementById(
+      "observationFieldType"
+    );
+
+    const optionsContainer = document.getElementById(
+      "observationOptionsContainer"
+    );
+
+    const optionsInput = document.getElementById(
+      "observationOptions"
+    );
+
+    const optionsList = document.getElementById(
+      "observationOptionsList"
+    );
+
+    const newOptionInput = document.getElementById(
+      "newObservationOption"
+    );
+
+    const addOptionButton = document.getElementById(
+      "addObservationOption"
+    );
+
+    const form = observationType.closest("form");
+
+    let options = [];
+
+    function renderOptions() {
+
+      optionsList.innerHTML = "";
+
+      options.forEach((option, index) => {
+
+        const row = document.createElement("div");
+        row.className =
+          "flex items-center justify-between gap-2 bg-base-100 rounded-lg px-3 py-1";
+
+        const label = document.createElement("span");
+        label.textContent = option;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn btn-ghost btn-xs";
+        button.textContent = "🗑️";
+
+        button.addEventListener("click", () => {
+          options.splice(index, 1);
+          renderOptions();
+        });
+
+        row.appendChild(label);
+        row.appendChild(button);
+
+        optionsList.appendChild(row);
+      });
+
+      optionsInput.value = options.join(",");
+    }
+
+    function addOption() {
+
+      const value = newOptionInput.value.trim();
+
+      if (!value || options.includes(value)) return;
+
+      if (value.includes(",")) {
+        alert("Ajoutez une seule option à la fois, sans virgule.");
+        return;
+      }
+
+      options.push(value);
+
+      newOptionInput.value = "";
+
+      renderOptions();
+
+      newOptionInput.focus();
+    }
+
+    function toggleObservationOptions() {
+
+      const isSelect = observationType.value === "select";
+
+      optionsContainer.classList.toggle("hidden", !isSelect);
+
+      optionsInput.disabled = !isSelect;
+      newOptionInput.disabled = !isSelect;
+    }
+
+    addOptionButton.addEventListener("click", addOption);
+
+    newOptionInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        addOption();
+      }
+    });
+
+    observationType.addEventListener(
+      "change",
+      toggleObservationOptions
+    );
+
+    form.addEventListener("submit", event => {
+
+      if (
+        observationType.value === "select" &&
+        options.length === 0
+      ) {
+        event.preventDefault();
+        alert("Ajoutez au moins une option.");
+      }
+
+    });
+
+    toggleObservationOptions();
+
+  })();
+</script>
 
 

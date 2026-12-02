@@ -1,0 +1,21 @@
+
+
+
+<!-- views/partials/addPointPanel.ejs -->
+<div id="form-panel"
+     class="hidden fixed bottom-20 left-1/2 -translate-x-1/2
+            w-[95%] max-w-md
+            bg-white shadow-xl z-[3500] p-3 rounded-2xl
+            max-h-[70dvh] overflow-y-auto">
+
+  <button id="close-form-btn">✕</button>
+
+  <h3 id="form-title" class="font-semibold text-lg mb-2">
+  <%= group.groupType === "observation"
+    ? "Nouvelle observation"
+    : "Nouveau signalement" %>
+</h3>
+
+  <%- include('addPointForm.ejs') %>
+
+</div>

@@ -1,26 +1,62 @@
 
  <!-- views/partials/layerControls.ejs -->
-<div id="layer-controls"
-     class="absolute top-20 right-4 z-[1000]
-            bg-white rounded-xl shadow-lg p-3">
+<div class="absolute top-20 right-4 z-[1000]">
 
-    <label class="flex items-center gap-2">
-        <input type="checkbox"
-               id="toggle-buildings"
-               checked>
-        🏢 Bâtiments
-    </label>
+    <button type="button"
+            id="toggle-layer-panel"
+            aria-label="Affichage cartographique"
+            class="w-11 h-11 bg-white rounded-full shadow-lg
+                   flex items-center justify-center">
+        <i class="fas fa-layer-group text-lg"></i>
+    </button>
 
-       <label class="flex items-center gap-2">
-        <input type="checkbox"
-               id="toggle-parking"
-               checked>
-        🚗 Parkings
-    </label>
-    <label class="flex items-center gap-2">
-        <input type="checkbox"
-               id="toggle-parks">
-        🌳 Parcs
-    </label>
+   <div id="layer-controls"
+     class="hidden absolute top-12 right-0
+            w-44 md:w-64 bg-white rounded-xl
+            shadow-lg p-2 md:p-4 text-xs md:text-sm">
 
+       <h3 class="font-semibold mb-2">
+       Affichage
+       </h3>
+        <% if (typeof mode !== "undefined" && mode === "field") { %>
+
+              <label class="flex items-center justify-between gap-2 py-2">
+                     <span>👥 Groupe</span>
+                     <input type="checkbox"
+                            id="toggleGroupPoints"
+                            class="toggle toggle-primary toggle-sm">
+              </label>
+
+              <hr class="my-2 border-gray-200">
+
+              <% } %>
+        <label class="flex items-center gap-2 py-1">
+            <input type="checkbox" id="toggle-buildings" checked>
+            🏢 Bâtiments
+        </label>
+
+        <label class="flex items-center gap-2 py-1">
+            <input type="checkbox" id="toggle-parking" checked>
+            🚗 Parkings
+        </label>
+
+        <label class="flex items-center gap-2 py-1">
+            <input type="checkbox" id="toggle-roads" checked>
+            🛣️ Routes
+        </label>
+
+        <label class="flex items-center gap-2 py-1">
+            <input type="checkbox" id="toggle-bikePaths" checked>
+            🚲 Pistes cyclables
+        </label>
+
+    </div>
 </div>
+
+<script>
+    document.getElementById("toggle-layer-panel")
+        .addEventListener("click", () => {
+            document.getElementById("layer-controls")
+                .classList.toggle("hidden");
+        });
+</script>

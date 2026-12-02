@@ -1,4 +1,4 @@
-// js/formMapIntegration.js
+// public/js/formMapIntegration.js
 import { map, drawnItems } from "./mapCore.js"; // map già inizializzata in dataAuthorGeo.js
 import { updateMap, updateTable } from "./pointUtils.js";
 import { points } from "./pointUtils.js";
@@ -59,11 +59,15 @@ document.getElementById("open-add-point")?.addEventListener("click", () => {
       window.mapState.isSelectingPoint = false;
       document.body.style.cursor = "default"; 
      
-     // 7️⃣ apri overlay (con micro delay 👇)
-      setTimeout(() => {
-      //  openOverlay(e.latlng.lat, e.latlng.lng, true);
-      }, 100);
-        // 👇 RIATTIVA IL BOTTONE
+        // 7️⃣ Nascondi il suggerimento
+      document.getElementById("map-hint")
+        ?.classList.add("hidden");
+
+      // 8️⃣ Apri il formulario
+      document.getElementById("form-panel")
+        ?.classList.remove("hidden");
+
+      // 9️⃣ Abilita la registrazione
       submitBtn.disabled = false;
   /*
   const pointInput = document.getElementById("point");

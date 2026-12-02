@@ -1,29 +1,9 @@
-<!-- indexofficeGeo.ejs-->
+<!-- views/indexOfficeGeo.ejs-->
 
 <%- include('layout/headerOfficeGeo') %>
 
-<style>@media (max-width: 640px) {
-  
-    .dataTables_length {
-    display: none;
-  }
-
-   .dataTables_info,
-  .dataTables_paginate {
-    display: none;
-  }
-    .dataTables_filter {
-    display: none;
-  }
-  #main-table th,
-  #main-table td {
-    padding: 0.15rem !important;
-    font-size: 0.8rem;
-  }
-
-}
-</style>
 <link rel="stylesheet" href="/css/map.css">
+<link rel="stylesheet" href="/css/indexOfficeGeo.css">
 <% if (justCreatedGroup) { %>
   <div class="toast toast-top toast-end z-50">
     <div class="alert alert-success shadow-lg">
@@ -40,14 +20,6 @@
     }, 4000);
   </script>
 <% } %>
-
-<style>
-  html, body { height: 100%; }
- #map {
-  height: calc(65vh);
-}
-  .leaflet-container { z-index: 0 !important; }
-</style>
 
 <div class="drawer lg:drawer-open h-[calc(100vh-64px)]">
   <input id="my-drawer" type="checkbox" class="drawer-toggle" />
@@ -116,12 +88,9 @@
     />
 
     <button
-      class="btn btn-xs btn-outline"
-      onclick="
-        navigator.clipboard.writeText(this.previousElementSibling.value);
-        this.innerText = '✔';
-        setTimeout(() => this.innerText = 'Copier', 1200);
-      ">
+      type="button"
+      id="copy-invite-btn"
+      class="btn btn-xs btn-outline">
       Copier
     </button>
   </div>
@@ -179,8 +148,6 @@
   <% } %>
 </div>
 
- 
-
     <!-- MAPPA -->
     <div id="map" class="w-full rounded-lg "></div>
   
@@ -226,8 +193,7 @@
     </div>
   </div>
 </div>
-      <!-- Stato piano -->
-       
+      <!-- Stato piano -->  
 <div class="my-1 p-3 bg-base-100 rounded-lg shadow-md">
   <h3 class="font-bold text-lg mb-1">Votre plan</h3>
 
@@ -255,7 +221,6 @@
   Limite : <%= maxPoints === Infinity ? 'illimité 🚀' : maxPoints + ' signalements' %>
 </p>
 
-
 <% if (group.planExpiresAt) { %>
   <p class="text-xs text-warning">
     Essai Pro jusqu’au <%= new Date(group.planExpiresAt).toLocaleString() %>
@@ -278,8 +243,6 @@
   </p>
 <% } %>
 </div>
-
-
 
       <!-- Form categorie globali -->
       <div class="mt-4 card bg-base-100 shadow-md w-full max-w-full overflow-hidden">
@@ -306,17 +269,11 @@
           </form>
         </div>
       </div>
-
     </aside>
     
   </div>
 </div>
-
-
-
-
 <!-- INIZIO -->
-
       <div class="absolute top-28 right-4 z-[2000]">
       <button id="profile-btn"
         class="bg-white shadow-lg rounded-full
@@ -384,28 +341,21 @@
  <!-- FINE -->
 
 <script>
-  const btn = document.getElementById("profile-btn");
-const panel = document.getElementById("profile-panel");
-
-btn?.addEventListener("click", (e) => {
-  e.stopPropagation();
-  panel.classList.toggle("hidden");
-});
-
-// chiude cliccando fuori
-document.addEventListener("click", () => {
-  panel?.classList.add("hidden");
-});
-
-// evita che cliccare nel pannello lo chiuda
-panel?.addEventListener("click", (e) => {
-  e.stopPropagation();
-});
-
   window.FIELD_USERS = <%- JSON.stringify(fieldUsers || []) %>;
   window.POINTS = <%- JSON.stringify(points || []) %>;
   window.CATEGORIES = <%- JSON.stringify(categories || []) %>;
+  window.GROUP_TYPE = <%- JSON.stringify(group.groupType) %>;
+  window.OBSERVATION_FIELDS = <%- JSON.stringify(
+    typeof observationForm !== "undefined" && observationForm
+        ? observationForm.fields.map(field => ({
+            name: field.name,
+            label: field.label
+        }))
+        : []
+).replace(/</g, '\\u003c') %>;
 </script>
 
 <%- include('layout/footerOffice') %>
-<script type="module" src="/js/dataOfficeGeo.js" defer></script>
+<script src="/js/profilePanel.js" defer></script>
+<script type="module" src="/js/pages/dataOfficeGeo.js"></script>
+<script src="/js/officeInvitation.js" defer></script>

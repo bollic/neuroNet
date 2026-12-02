@@ -1,57 +1,130 @@
-<!-- layoy/footer.ejs -->
+<!-- layout/footer.ejs -->
 <!-- Link in basso visibili sempre -->
-<footer class="fixed bottom-0 left-0 w-full bg-base-100 border-t border-gray-200 shadow-md z-50">
-  <div class="flex justify-around items-center py-2 text-sm">
+<% const isPublicMap = typeof mode !== "undefined" && mode === "open"; %>
 
-  
+<% if (isPublicMap || typeof showNavigation === "undefined" || showNavigation) { %>
 
-    <div class="flex flex-wrap items-center justify-center gap-2 px-2">
-          <% if (user) { %>
-    <!-- Profilo: manda alla pagina Geo con hash per aprire il profilo -->
-   <!-- <a id="open-profile" href="/indexZoneGeo#profile" class="text-center flex flex-col items-center py-1">
-      <i class="fas fa-user text-lg"></i>
-      <span class="text-xs">Mon profil</span>
-    </a> -->
-         <a 
-          href="/openZoneGeo/<%= user.groupId %>" 
-          target="_blank"
-          class="btn btn-sm btn-outline"
-        >
-          🌍 Vue publique
-        </a>
-        <% } %>
-   <% if (typeof mode !== "undefined" && mode === "field") { %>
+<footer class="fixed bottom-0 left-0 w-full bg-base-100 border-t border-gray-200 shadow-md z-50 <%= isPublicMap ? 'public-map-footer' : '' %>">
 
-       <!-- 📐 Parcelles -->
-        <a href="/indexZoneParcelle" class="text-center flex flex-col items-center py-1">
-          <i class="fas fa-draw-polygon text-lg text-green-600"></i>
-          <span class="text-xs">Zones</span>
-        </a>
+  <% if (isPublicMap) { %>
 
-        <!-- 📍 Mes Points -->
-        <a href="/indexZoneGeo?view=points" class="text-center flex flex-col items-center py-1">
-          <i class="fas fa-map-pin text-lg text-indigo-600"></i>
-          <span class="text-xs">Mes Signalements</span>
-        </a>
-                  <!-- 📐 COMBINED  -->
-        <a href="/indexZoneCombined" class="text-center flex flex-col items-center py-1">
-          <i class="fas fa-draw-polygon text-lg text-green-600"></i>
-          <span class="text-xs">Vue d'ensemble</span>
-        </a>
+    <!-- NAVIGAZIONE PUBBLICA -->
+    <div class="flex justify-around items-center py-2">
 
+      <button id="search-btn"
+              type="button"
+              class="md:hidden flex flex-col items-center px-4 py-2 text-sm">
+        <i class="fas fa-list-ul text-lg"></i>
+        <span>Points</span>
+      </button>
 
-     
+      <button id="activity-btn"
+              type="button"
+              class="flex flex-col items-center px-4 py-2 text-sm">
+        <i class="far fa-clock text-lg"></i>
+        <span>Activité</span>
+      </button>
 
+      <button id="use-my-location"
+              type="button"
+              class="flex flex-col items-center px-4 py-2 text-sm">
+        <i class="fas fa-crosshairs text-lg"></i>
+        <span>Position</span>
+      </button>
 
-   
+    </div>
 
-        <% } %>
+  <% } else { %>
+
+    <!-- NAVIGAZIONE ESISTENTE -->
+    <div class="flex justify-around items-center py-2 text-sm">
+
+      <div class="flex w-full items-center justify-around px-2">
+       <% if (user && !(typeof showPointActions !== "undefined" && showPointActions)) { %>
+            <a href="/openZoneGeo/<%= user.groupId %>"
+              target="_blank"
+              class="btn btn-sm btn-outline">
+              🌍 Vue publique
+            </a>
+          <% } %>
+
+        <% if (typeof mode !== "undefined" && mode === "field") { %>
+
+          <!-- Parcelles -->
+          <a href="/indexZoneParcelle"
+             class="text-center flex flex-col items-center py-1">
+            <i class="fas fa-draw-polygon text-xl text-gray-700"></i>
+            <span class="text-xs">Zones</span>
+          </a>
+
+   <!-- Points -->
+<% if (typeof showPointActions !== "undefined" && showPointActions) { %>
+
+  <button id="search-btn"
+          type="button"
+          class="flex flex-col items-center py-1">
+    <i class="fas fa-map-pin text-xl text-gray-700"></i>
+    <span class="text-xs">Points</span>
+  </button>
+
+<% } else { %>
+
+  <a href="/indexZoneGeo?view=points"
+     class="flex flex-col items-center py-1">
+    <i class="fas fa-map-pin text-xl text-gray-700"></i>
+    <span class="text-xs">Points</span>
+  </a>
+
+<% } %>
+
+        
+          <% if (typeof showPointActions !== "undefined" && showPointActions) { %>
+                <button
+                  id="open-add-point"
+                  type="button"
+                  aria-label="Ajouter un point"
+                  class="bg-primary text-white rounded-full
+                        w-11 h-11 shadow-md
+                        flex items-center justify-center">
+                  <i class="fas fa-plus text-xl"></i>
+                </button>
+                <% } %>
+                  <!-- Vue d'ensemble -->
+                    <a href="/indexZoneCombined"
+                      class="text-center flex flex-col items-center py-1">
+                      <i class="fas fa-map text-xl text-gray-700"></i>
+                      <span class="text-xs">Ensemble</span>
+                    </a>
+          <% if (typeof showPointActions !== "undefined" && showPointActions) { %>
+                <button id="profile-btn"
+                            type="button"
+                            class="flex flex-col items-center justify-center gap-1">
+
+                      <span class="w-7 h-7 rounded-full
+                                  bg-primary text-white
+                                  flex items-center justify-center
+                                  text-sm font-semibold">
+
+                        <%= (user?.pseudonyme || "?").charAt(0).toUpperCase() %>
+
+                      </span>
+
+                      <span class="text-xs">Profil</span>
+
+                    </button>
+              <% } %>       
+            <% } %>
+      
+
       </div>
 
-  
+    </div>
 
-  </div>
+  <% } %>
+
 </footer>
+
+<% } %>
 
 <!-- I tuoi script personalizzati -->
 <script src="/js/popupMod.js"></script>
@@ -79,7 +152,11 @@ async function updateGroupId(userId) {
 }
 </script>
 
+
 <script src="/js/zone.js"></script>
 
+<% if (typeof closeDocument === "undefined" || closeDocument) { %>
 </body>
 </html>
+<% } %>
+

@@ -1,28 +1,8 @@
 <%- include('layout/headerOfficeGeo') %>
-<style>
-  html, body { height: 100%; }
-  #map { height: 100%; min-height: 80vh; }
-  .leaflet-container {
-    z-index: 0 !important;
-  }
-</style>
-<style>
-  #group-feed {
-    max-height: none !important;   /* niente limite altezza */
-    overflow-y: visible !important; /* elimina scrollbar verticale */
-  }
-</style>
-<style>
-.row-highlight {
-  background-color: rgba(0, 150, 255, 0.2) !important;
-  transition: background-color 0.2s ease;
-}
-</style>
+<link rel="stylesheet" href="/css/indexOfficeParcelle.css">
 <!-- Layout principale con drawer (sidebar a sinistra + mappa a destra) -->
-<div class="drawer lg:drawer-open">
+<div class="drawer lg:drawer-open h-[calc(100vh-64px)]">
   <input id="my-drawer" type="checkbox" class="drawer-toggle" />
-
- 
 
     <% if (message) { %>
       <div class="alert alert-<%= message.type || 'info' %> shadow-lg rounded-lg p-3">
@@ -54,7 +34,7 @@
   
  
     <!-- Sidebar- a sinistra -->
-<div class="drawer-side p-4" style="width: 520px; flex: 0 0 520px;">
+<div class="drawer-side">
   <label for="my-drawer" class="drawer-overlay"></label>
 
   <!-- Filtri category e date-->
@@ -126,4 +106,4 @@
 
 <%- include('layout/footerOffice') %>
 
-<script src="/js/dataOfficeParcelle.js" defer></script>
+<script type="module" src="/js/dataOfficeParcelle.js"></script>

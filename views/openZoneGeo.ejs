@@ -147,9 +147,10 @@
           <!-- 3:  unica mappa -->
     <div id="content-sections" class="relative w-full h-full">
       <!-- 🗺️ MAPPA -->
-    <div id="map-section" class="flex flex-col flex-1">
+    <div id="map-section" class="relative flex flex-col flex-1">
       <div id="map" class="w-full flex-1"></div>
-    
+     
+
     <div id="form-panel"
         class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 
          w-[90%] max-w-md 
@@ -201,7 +202,7 @@
       console.log("🔎 Points lato client:", <%- JSON.stringify(points || []) %>);
      //  console.log("🧪 PLAN UX:", window.planUX);
     </script>
-
+  
 </div> <!-- 🔒 chiusura flex-row -->
 <!-- ✅ MODAL EDIT (DaisyUI) -->
 <input type="checkbox" id="edit-modal" class="modal-toggle" />
@@ -220,7 +221,7 @@
     </div>
   </div>
 </div>
-<%- include('layout/footer') %>
+<%- include('layout/footer', { showNavigation: false }) %>
 
 <script>
   const openProfileBtn = document.getElementById('open-profile');

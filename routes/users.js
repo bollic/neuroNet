@@ -38,10 +38,7 @@ router.get("/login", (req, res) => {
 
 router.post('/login', async (req, res) => {
   const { pseudonyme, password } = req.body;
-  console.log('Tentativo di login con:', pseudonyme);
-  console.log('🧪 Password in chiaro dal form:', password);
-
-  // Caso 1: SINGLE_USER (admin hardcoded)
+   // Caso 1: SINGLE_USER (admin hardcoded)
   /*if (email === SINGLE_USER.email) {
     const passwordMatch = await bcrypt.compare(password, SINGLE_USER.passwordHash);
 
@@ -80,19 +77,7 @@ router.post('/login', async (req, res) => {
 */
   // Caso 2: utente dal DB
   try {
-    console.log("🔎 LOGIN - pseudonyme ricevuto:", pseudonyme);
-
-const tuttiGliUtenti = await User.find({}, {
-  pseudonyme: 1,
-  email: 1,
-  role: 1,
-  groupId: 1
-}).lean();
-
-console.log("🔎 UTENTI PRESENTI NEL DB:");
-console.log(tuttiGliUtenti);
-
-    const userFromDb = await User.findOne({   $or: [
+   const userFromDb = await User.findOne({   $or: [
     { pseudonyme: pseudonyme },
     { email: pseudonyme }
   ] });
@@ -106,20 +91,15 @@ console.log(tuttiGliUtenti);
       });   
 
    }
-
     // debug password
-    console.log('🔑 Password nel DB (userFromDb.password):', userFromDb.password);
-    const passwordMatch = await bcrypt.compare(password, userFromDb.password);
-    console.log('🧪 Match bcrypt? →', passwordMatch);
-
+     const passwordMatch = await bcrypt.compare(password, userFromDb.password);
+    
     if (!passwordMatch) {
       console.log('Password errata nel DB');
       return res.status(401).send('Email o password errata.');
     }
-
     // calcola XP prima di rigenerare la sessione
  const userXp = await PointModel.countDocuments({ user: userFromDb._id, isAnon: { $ne: true } });
-
 console.log("🧮 PUNTI FIELD:", userXp);
 
     console.log("🔥 XP calcolato al login:", userXp);
@@ -132,9 +112,6 @@ if (userFromDb.role === 'office' && userFromDb.groupId) {
     groupPlan = group.plan;
   }
 }
-    console.log("🔎 USER FROM DB COMPLETO:", userFromDb);
-console.log("🔎 userFromDb.pseudonyme:", userFromDb.pseudonyme);
-console.log("🔎 userFromDb.email:", userFromDb.email);
     // rigenera sessione
     req.session.regenerate(function (err) {
       if (err) {
@@ -153,8 +130,7 @@ console.log("🔎 userFromDb.email:", userFromDb.email);
         xp: userXp,
        plan: groupPlan        // ⭐ QUI
       };
-      console.log("🔎 SESSION USER DOPO LOGIN:", req.session.user);
-     // 2️⃣ calcola redirect PRIMA del save
+   // 2️⃣ calcola redirect PRIMA del save
       let redirectTo = req.session.redirectTo;
       if (!redirectTo) {
         switch (userFromDb.role) {
