@@ -131,8 +131,6 @@ const baseUrl = `${req.protocol}://${req.get('host')}`;
 const justCreatedGroup = req.session.justCreatedGroup || false;
 req.session.justCreatedGroup = false;
 
-
-
 const showOfficeEmptyState = points.length === 0;
         // render: PASSA SOLO l'array piatto (pointsForClient) al client
       res.render("indexOfficeGeo", {

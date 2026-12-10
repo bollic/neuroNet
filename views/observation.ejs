@@ -1,0 +1,704 @@
+
+
+<!-- views/observation.ejs -->
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Terria Observation | Terria Geo</title>
+
+  <meta name="description"
+    content="Collecte et gestion de données géolocalisées sur le terrain.">
+
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css">
+
+  <style>
+    :root {
+      --green: #245c43;
+      --purple: #7e22ce;
+      --pale: #edf5ef;
+      --ink: #23352d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont,
+        'Segoe UI', sans-serif;
+      color: var(--ink);
+      background: #fff;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: auto;
+      padding: 0 24px;
+    }
+
+    /* NAVIGATION */
+
+    nav {
+      border-bottom: 1px solid #e4ebe6;
+      background: white;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 76px;
+    }
+
+    .brand {
+      color: var(--purple);
+      font-weight: 800;
+      font-size: 23px;
+      text-decoration: none;
+    }
+
+    .nav-links,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* BOUTONS */
+
+    .btn {
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 8px;
+      background: var(--green);
+      color: white;
+      text-decoration: none;
+      font-weight: 650;
+      border: 1px solid var(--green);
+    }
+
+    .btn:hover {
+      background: #194731;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--green);
+    }
+
+    .btn-outline:hover {
+      background: var(--pale);
+    }
+
+    /* HERO */
+
+    .hero {
+      background: linear-gradient(125deg, #f3f8f3, #fff 70%);
+      padding: 72px 0;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      color: var(--purple);
+      font-weight: 750;
+      font-size: 18px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 1.15;
+      color: var(--green);
+      margin: 14px 0 20px;
+      letter-spacing: -1px;
+    }
+
+    h2 {
+      font-size: 30px;
+      color: var(--green);
+      line-height: 1.25;
+      margin: 0 0 16px;
+    }
+
+    h3 {
+      font-size: 18px;
+      margin: 12px 0 6px;
+    }
+
+    p {
+      margin: 0 0 16px;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: #52665a;
+    }
+
+    /* ILLUSTRATION CARTOGRAPHIQUE */
+
+    .map-illustration {
+      border: 1px solid #d5e4d8;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #e9f2e7;
+      box-shadow: 0 16px 40px #245c4315;
+    }
+
+    .map-illustration svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .map-caption {
+      padding: 10px 16px;
+      background: white;
+      color: #52665a;
+      font-size: 13px;
+    }
+
+    /* SECTIONS */
+
+    section {
+      padding: 60px 0;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    /* FONCTIONNALITÉS */
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 32px;
+    }
+
+    .feature {
+      border: 1px solid #dce8df;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .feature i,
+    .step i {
+      color: var(--green);
+      font-size: 26px;
+    }
+
+    .feature p,
+    .step p {
+      color: #52665a;
+      margin: 0;
+    }
+
+    /* COMMENT ÇA MARCHE */
+
+    .workflow {
+      background: var(--pale);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 32px;
+    }
+
+    .step {
+      text-align: center;
+      padding: 12px;
+    }
+
+    .step:nth-child(odd) i {
+      color: var(--purple);
+    }
+
+    /* CALL TO ACTION */
+
+    .cta {
+      background: var(--green);
+      color: white;
+      border-radius: 16px;
+      padding: 42px 24px;
+      text-align: center;
+    }
+
+    .cta h2 {
+      color: white;
+    }
+
+    .cta .btn {
+      background: white;
+      color: var(--green);
+      border-color: white;
+    }
+
+    /* FOOTER */
+
+    footer {
+      border-top: 1px solid #e4ebe6;
+      padding: 24px 0;
+      color: #52665a;
+      font-size: 14px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 760px) {
+
+      .hero-grid,
+      .features,
+      .steps {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 42px 0;
+      }
+
+      section {
+        padding: 40px 0;
+      }
+
+      .nav-links {
+        gap: 8px;
+        font-size: 13px;
+      }
+
+      .nav-links .btn {
+        padding: 8px 10px;
+      }
+
+      .brand {
+        font-size: 19px;
+      }
+
+      .wrap {
+        padding: 0 18px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVIGATION -->
+
+  <nav aria-label="Navigation principale">
+
+    <div class="wrap nav-inner">
+
+      <a class="brand" href="/observation">
+        Terria Geo
+      </a>
+
+      <div class="nav-links">
+
+        <a href="/login?role=office">
+          Se connecter
+        </a>
+
+        <a class="btn"
+          href="/signup?role=office&amp;groupType=observation">
+          Essai gratuit
+        </a>
+
+      </div>
+    </div>
+
+  </nav>
+
+  <main>
+
+    <!-- HERO -->
+
+    <header class="hero">
+
+      <div class="wrap hero-grid">
+
+        <div>
+
+          <div class="eyebrow">
+            Terria Observation
+          </div>
+
+          <h1>
+            Collecte et gestion de données géolocalisées
+            sur le terrain
+          </h1>
+
+          <p>
+            Une solution cartographique destinée aux bureaux
+            d’études et aux équipes de terrain réalisant des
+            relevés, des observations, des contrôles ou
+            des inventaires.
+          </p>
+
+          <div class="actions">
+
+            <a class="btn"
+              href="/signup?role=office&amp;groupType=observation">
+              Essayer gratuitement
+            </a>
+
+            <a class="btn btn-outline"
+              href="#fonctionnalites">
+              Découvrir les fonctionnalités
+            </a>
+
+          </div>
+
+        </div>
+
+        <!-- ILLUSTRATION CARTOGRAPHIQUE -->
+
+        <div class="map-illustration">
+
+          <svg viewBox="0 0 520 350"
+            role="img"
+            aria-label="Illustration de relevés géolocalisés">
+
+            <rect width="520" height="350"
+              fill="#e9f1e4"/>
+
+            <!-- Espaces verts -->
+
+            <path
+              d="M0 0H190L140 115 0 160Z
+                 M330 0H520V135L420 100Z
+                 M0 240L160 205 210 350H0Z
+                 M340 230L520 180V350H390Z"
+              fill="#c9dfc2"/>
+
+            <!-- Rivière -->
+
+            <path
+              d="M-20 190Q140 140 270 210T540 150"
+              stroke="#a5d4e4"
+              stroke-width="35"
+              fill="none"/>
+
+            <!-- Routes -->
+
+            <g stroke="#fff"
+              stroke-width="10"
+              fill="none">
+
+              <path d="M100 -10L190 140 310 350"/>
+              <path d="M-10 95L230 120 530 70"/>
+              <path d="M350 -10L290 150 430 360"/>
+              <path d="M0 300L250 260 520 290"/>
+
+            </g>
+
+            <!-- Bâtiments -->
+
+            <g fill="#d4cfc3">
+
+              <rect x="210" y="50"
+                width="40" height="26" rx="3"/>
+
+              <rect x="260" y="80"
+                width="25" height="20" rx="3"/>
+
+              <rect x="70" y="200"
+                width="45" height="23" rx="3"/>
+
+              <rect x="360" y="135"
+                width="38" height="24" rx="3"/>
+
+              <rect x="325" y="290"
+                width="40" height="25" rx="3"/>
+
+            </g>
+
+            <!-- Points géolocalisés -->
+
+            <g stroke="white" stroke-width="3">
+
+              <circle cx="145" cy="100"
+                r="12" fill="#245c43"/>
+
+              <circle cx="255" cy="145"
+                r="12" fill="#7e22ce"/>
+
+              <circle cx="380" cy="205"
+                r="12" fill="#245c43"/>
+
+              <circle cx="180" cy="270"
+                r="12" fill="#7e22ce"/>
+
+            </g>
+
+            <!-- Légende -->
+
+            <rect x="280" y="20"
+              width="215" height="65" rx="9"
+              fill="white" stroke="#d5e4d8"/>
+
+            <circle cx="300" cy="42"
+              r="6" fill="#245c43"/>
+
+            <text x="315" y="46"
+              font-size="14"
+              fill="#245c43"
+              font-weight="bold">
+              Relevés de terrain
+            </text>
+
+            <text x="300" y="65"
+              font-size="12"
+              fill="#52665a">
+              Observations géolocalisées
+            </text>
+
+          </svg>
+
+          <div class="map-caption">
+            Illustration du principe de cartographie des relevés
+          </div>
+
+        </div>
+
+      </div>
+
+    </header>
+
+    <!-- FONCTIONNALITÉS -->
+
+    <section id="fonctionnalites">
+
+      <div class="wrap">
+
+        <div class="center">
+
+          <h2>
+            Vos données terrain, au même endroit
+          </h2>
+
+          <p>
+            Configurez votre espace de travail selon
+            les besoins de votre activité.
+          </p>
+
+        </div>
+
+        <div class="features">
+
+          <article class="feature">
+
+            <i class="fas fa-clipboard-list"></i>
+
+            <h3>Formulaires personnalisés</h3>
+
+            <p>
+              Définissez les champs adaptés à vos relevés.
+            </p>
+
+          </article>
+
+          <article class="feature">
+
+            <i class="fas fa-map-marker-alt"></i>
+
+            <h3>Relevés géolocalisés</h3>
+
+            <p>
+              Enregistrez vos observations depuis
+              un smartphone.
+            </p>
+
+          </article>
+
+          <article class="feature">
+
+            <i class="fas fa-camera"></i>
+
+            <h3>Données techniques</h3>
+
+            <p>
+              Renseignez mesures, descriptions
+              et photographies.
+            </p>
+
+          </article>
+
+          <article class="feature">
+
+            <i class="fas fa-map"></i>
+
+            <h3>Cartographie interactive</h3>
+
+            <p>
+              Centralisez et visualisez vos relevés
+              sur une carte.
+            </p>
+
+          </article>
+
+          <article class="feature">
+
+            <i class="fas fa-tags"></i>
+
+            <h3>Catégories de relevés</h3>
+
+            <p>
+              Organisez les observations selon
+              vos propres catégories.
+            </p>
+
+          </article>
+
+          <article class="feature">
+
+            <i class="fas fa-users"></i>
+
+            <h3>Gestion des équipes</h3>
+
+            <p>
+              Associez responsables et collaborateurs
+              de terrain dans un même espace.
+            </p>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- COMMENT ÇA MARCHE -->
+
+    <section class="workflow">
+
+      <div class="wrap">
+
+        <h2 class="center">
+          Comment ça marche ?
+        </h2>
+
+        <div class="steps">
+
+          <article class="step">
+
+            <i class="fas fa-cog"></i>
+
+            <h3>1. Configurer</h3>
+
+            <p>
+              Le responsable crée son groupe et configure
+              les formulaires et les catégories.
+            </p>
+
+          </article>
+
+          <article class="step">
+
+            <i class="fas fa-mobile-alt"></i>
+
+            <h3>2. Collecter</h3>
+
+            <p>
+              Les collaborateurs enregistrent leurs
+              relevés géolocalisés sur le terrain.
+            </p>
+
+          </article>
+
+          <article class="step">
+
+            <i class="fas fa-desktop"></i>
+
+            <h3>3. Consulter</h3>
+
+            <p>
+              Le bureau retrouve les données collectées
+              sur la carte interactive.
+            </p>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ESSAI GRATUIT -->
+
+    <section>
+
+      <div class="wrap">
+
+        <div class="cta">
+
+          <h2>
+            Prêt à simplifier vos relevés de terrain ?
+          </h2>
+
+          <p>
+            Créez votre espace Observation
+            et découvrez les fonctionnalités.
+          </p>
+
+          <a class="btn"
+            href="/signup?role=office&amp;groupType=observation">
+
+            Créer mon espace Observation
+
+          </a>
+
+          <p style="margin:16px 0 0; font-size:14px">
+
+            Accessible depuis votre navigateur.
+            Aucune installation nécessaire.
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+
+  <footer>
+
+    <div class="wrap">
+      Terria Geo — Terria Observation
+    </div>
+
+  </footer>
+
+</body>
+</html>

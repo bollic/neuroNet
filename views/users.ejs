@@ -1,3 +1,5 @@
+
+<!-- views/users.ejs-->
 <%- include('layout/header') %>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.0.0-beta2/js/bootstrap.bundle.min.js" integrity="sha512-43iShtbiyImxjjU4a9rhXBy7eKtIsrpll8xKhe1ghKqh5NyfME8phZs5JRFZpRBe1si44WM3tNmnqMym7JRmDQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -63,7 +65,26 @@
                     </strong>
                   </td>
                 </tr>
+                <% if (!group.office && group.fields.length === 0
+       && group.others.length === 0) { %>
+  <tr>
+    <td colspan="5" class="text-secondary">
+      Aucun membre dans ce groupe
+      <form action="/groups/<%= groupId %>/delete"
+      method="POST"
+      style="display:inline;"
+      onsubmit="return confirm('Supprimer définitivement ce groupe ?');">
 
+  <button type="submit"
+          class="btn btn-sm text-danger"
+          title="Supprimer le groupe">
+    <i class="fas fa-trash"></i>
+  </button>
+
+</form>
+    </td>
+  </tr>
+<% } %>
                 <!-- OFFICE -->
                 <% if (group.office) { %>
                   <tr class="bg-blue-50">
@@ -78,11 +99,14 @@
                             onclick="resetPassword('<%= group.office._id %>')">
                       <i class="fas fa-key"></i>
                     </button>
-                      <a href="/del/<%= group.office._id %>"
-                        class="text-danger"
-                        onclick="return confirm('Supprimer ?');">
-                        <i class="fas fa-trash fa-lg mx-1"></i>
-                      </a>
+                      <form action="/users/<%= group.office._id %>/delete"
+                          method="POST"
+                          style="display:inline;"
+                          onsubmit="return confirm('Supprimer cet utilisateur et ses points ?');">
+                      <button type="submit" class="btn btn-sm text-danger">
+                        <i class="fas fa-trash fa-lg"></i>
+                      </button>
+                    </form>
                     </td>
                   </tr>
                 <% } %>
@@ -108,12 +132,15 @@
                             title="Réinitialiser le mot de passe"
                             onclick="resetPassword('<%= field._id %>')">
                       <i class="fas fa-key"></i>
-                    </button>
-                    <a href="/del/<%= field._id %>"
-                      class="text-danger"
-                      onclick="return confirm('Supprimer ?');">
-                      <i class="fas fa-trash fa-lg mx-1"></i>
-                    </a>
+                  </button>
+                      <form action="/users/<%= field._id %>/delete"
+                            method="POST"
+                            style="display:inline;"
+                            onsubmit="return confirm('Supprimer cet utilisateur et ses points ?');">
+                        <button type="submit" class="btn btn-sm text-danger">
+                          <i class="fas fa-trash fa-lg"></i>
+                        </button>
+                      </form>
                   </td>
                 </tr>
 

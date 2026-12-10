@@ -3,9 +3,13 @@
 require("dotenv").config();
 const express = require("express");
 const app = express();
+// 4 const commentate
 //const User = require('./models/users');
 //const PointModel = require('./models/Point');
 //const Group = require('./models/Group');
+//const ParcelleModel = require('./models/Parcelle');
+
+
 const mongoose = require('mongoose')
 const path = require('path');
 const session = require('express-session');
@@ -18,7 +22,79 @@ mongoose.connect(process.env.DATABASE_URL)
   .then(() => {
     console.log('Connexion à MongoDB réussie !');
   
+// DIAGNOSTICA DATI ORFANI - Nessuna cancellazione
+/*
+(async () => {
+  try {
+    const userIds = await User.distinct('_id');
+    const groupIds = await Group.distinct('groupId');
 
+    const officeGroupIds = await User.find({
+      role: 'office'
+    }).distinct('groupId');
+
+    const orphanUsers = {
+      user: {
+        $exists: true,
+        $ne: null,
+        $nin: userIds
+      }
+    };
+
+    const orphanGroups = {
+      groupId: {
+        $exists: true,
+        $nin: [...groupIds, null, '']
+      }
+    };
+
+    console.log("🔍 DIAGNOSTICA DATABASE");
+
+    console.log("Punti con utente inesistente:",
+      await PointModel.countDocuments(orphanUsers));
+
+    console.log("Parcelle con utente inesistente:",
+      await ParcelleModel.countDocuments(orphanUsers));
+
+    console.log("Punti con gruppo inesistente:",
+      await PointModel.countDocuments(orphanGroups));
+
+    console.log("Parcelle con gruppo inesistente:",
+      await ParcelleModel.countDocuments(orphanGroups));
+
+    const groupsWithoutOffice = await Group.find({
+      groupId: { $nin: officeGroupIds }
+    }).select('name groupId -_id').lean();
+
+    console.log("Gruppi senza responsabile:",
+      groupsWithoutOffice);
+      const orphanParcelles = await ParcelleModel.find({
+  $or: [orphanUsers, orphanGroups]
+}).select('name user groupId category').lean();
+
+console.log("Totale parcelle orfane:", orphanParcelles.length);
+
+console.table(orphanParcelles);
+const result = await ParcelleModel.deleteMany({
+  $and: [
+    orphanUsers,
+    {
+      $or: [
+        orphanGroups,
+        { groupId: { $exists: false } },
+        { groupId: null },
+        { groupId: '' }
+      ]
+    }
+  ]
+});
+
+console.log("🧹 Parcelle eliminate:", result.deletedCount);
+  } catch (err) {
+    console.error("Errore diagnostica:", err);
+  }
+})();
+*/
     /*    PointModel.deleteMany({
   user: { $in: ['683a1e037fdec5305b3c0cf2', '683b4242c4bc1d2fd38df94a'] }
 }).then(result => {
@@ -154,6 +230,7 @@ const checkoutRoutes = require('./routes/checkout');
 const userRouter = require("./routes/users");
 const pointsApi = require('./routes/api/points.api');
 const parcellesApi = require('./routes/api/parcelles.api');
+const exportApi = require('./routes/api/export.api');
 const articlesGeoRoutes = require('./routes/articlesGeo');
 
 
@@ -162,6 +239,7 @@ app.use('/', checkoutRoutes);
 app.use('/', userRouter);
 app.use('/api/points', pointsApi);
 app.use('/api/parcelles', parcellesApi);
+app.use('/api/export', exportApi);
 app.use('/', articlesGeoRoutes);
 
 

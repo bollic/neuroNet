@@ -172,6 +172,14 @@ console.log(groupsByType);
     res.status(500).send('Erreur lors de la récupération des groupes');
   }
 });
+
+// PAGE PUBLIQUE — TERRIA OBSERVATION
+router.get('/observation', (req, res) => {
+  res.render('observation', {
+    title: 'Terria Observation',
+    user: req.session.user || null
+  });
+});
 // ===========================
 // GET /groups  → lista completa dei gruppi
 // ===========================

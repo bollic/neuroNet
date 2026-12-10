@@ -186,9 +186,9 @@ router.post('/delete_account', async (req, res) => {
     const groupId = req.session.user.groupId;
 
     if (role === "office") {
-      // 1. Elimina tutti i punti del gruppo
+      // 1. Elimina tutti i punti e parcelle del gruppo
       await PointModel.deleteMany({ groupId });
-
+      await ParcelleModel.deleteMany({ groupId });
       // 2. Elimina tutti i field del gruppo
       await User.deleteMany({ role: "field", groupId });
 
@@ -246,6 +246,12 @@ router.post('/delete_account', async (req, res) => {
 router.get("/signup", async (req, res) => {
   const role = req.query.role || "office";
   const group = req.query.group || null;
+
+  const groupType = role === "office" &&
+  req.query.groupType === "observation"
+    ? "observation"
+    : null;
+
   let groupExists = null; // 👈 dichiarata fuori
   // 🔐 Se field → il gruppo deve esistere
 if (role === "field" && group) {
@@ -329,6 +335,7 @@ if (role === "field" && group) {
       error: null,
       role,
       group,
+      groupType,
       groupName: groupExists?.name || null,
       groups,
       user: req.session.user || null,
@@ -342,6 +349,7 @@ if (role === "field" && group) {
       error: "Erreur serveur",
       role,
       group,
+      groupType,
       groupName: null,
       groups: [],
       user: req.session.user || null,
@@ -359,7 +367,7 @@ router.post('/signup', async (req, res) => {
  // console.log('🔹 POST signup, gruppo scelto:', group);
   console.log('📨 [SIGNUP] Richiesta ricevuta');
 console.log('📨 [SIGNUP] Pseudonyme:', pseudonyme);
-  console.log('📨 [SIGNUP] Password in chiaro dal form:', password);
+
   console.log('📨 [SIGNUP] Ruolo scelto:', role);
   /*
   if (role === 'admin') {
@@ -398,8 +406,8 @@ const fieldCheck = await checkFieldLimit(groupId, 1);
   }
     // Si l'user n'existe pas, créer un nouvel user
     const hashedPassword = await bcrypt.hash(password, 12); // Hacher le mot de passe avec bcrypt
-    console.log('🔐 [SIGNUP] Password criptata con bcrypt:', hashedPassword);
- // let inheritedCategories = ['A', 'B', 'C', 'D', 'E']; // fallback
+    
+    // let inheritedCategories = ['A', 'B', 'C', 'D', 'E']; // fallback
 // Prepara le categorie come array di oggetti, non stringhe
     let inheritedCategories = [
       { name: 'A', icon: '🟥' },
@@ -429,9 +437,7 @@ const newUser = new User({
 
       // lo salvo
     await newUser.save(); // Enregistrer le nouvel user dans la base de données
-   
-console.log('✅ [SIGNUP] Utente creato e salvato nel DB:', newUser);
-
+ 
 // 🔹 CREAZIONE/AGGIORNAMENTO AUTOMATICA DEL GROUP SE È OFFICE
     if (role === "office") {
             
@@ -455,7 +461,7 @@ console.log('✅ [SIGNUP] Utente creato e salvato nel DB:', newUser);
               services: savedGroup.services
             });
 
-                        // 🔍 VERIFICA REALE DEL DOCUMENTO NEL DB
+          // 🔍 VERIFICA REALE DEL DOCUMENTO NEL DB
             const verifyGroup = await Group.findOne({
               groupId: generatedGroupId
             });
@@ -466,11 +472,6 @@ console.log('✅ [SIGNUP] Utente creato e salvato nel DB:', newUser);
             });
 
       }
-
-
-    console.log('✅ [SIGNUP] Utente creato e salvato nel DB:', newUser);
-    console.log('🧪 [SIGNUP] Verifica bcrypt.compare(password, hash):', await bcrypt.compare(password, newUser.password));
-    console.log("🧪 Password da form:", password);    
     // 🔁 Rigenera la sessione come nel login
     req.session.regenerate(function(err) {
       if (err) {
@@ -590,9 +591,20 @@ router.get('/users', isAdmin, async (req, res) => {
   try {
     const users = await User.find().lean();
     const groupsFromDb = await Group.find().lean();
-
+    console.log("GRUPPI ADMIN:", groupsFromDb.map(g => ({
+        name: g.name,
+        groupId: g.groupId
+      })));
     const groupedUsers = {};
-
+// Inizializza tutti i gruppi, anche quelli senza utenti
+groupsFromDb.forEach(group => {
+  groupedUsers[group.groupId] = {
+    groupName: group.name,
+    office: null,
+    fields: [],
+    others: []
+  };
+});
 users.forEach(user => {
 
   const key = user.groupId || 'no-group';
@@ -629,7 +641,7 @@ users.forEach(user => {
       const count = await User.countDocuments({ groupId: g, role: 'field' });
       console.log(`📊 Gruppo "${g}" ha ${count} field.`);
     }
-         res.render('indexSignup', 
+         res.render('users', 
            { title:'la liste des users',  // Passe les users récupérés à la vue
             groupedUsers,
             user: req.session.user, // Passe l'user connecté à la vue
@@ -639,12 +651,106 @@ users.forEach(user => {
                res.status(500).send('Erreur lors de la récupération des users');
              }
  });
- 
+
+ router.post('/groups/:groupId/delete', isAdmin, async (req, res) => {
+  try {
+    const groupId = req.params.groupId;
+
+    const members = await User.countDocuments({ groupId });
+    const points = await PointModel.countDocuments({ groupId });
+
+    if (members > 0 || points > 0) {
+      return res.status(400).send("Ce groupe n'est pas vide.");
+    }
+
+    await Group.findOneAndDelete({ groupId });
+
+    return res.redirect('/users');
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).send("Erreur lors de la suppression du groupe.");
+  }
+});
 // In cima al file, importa il modello Article
 //const Article = require('../models/articles');
 
 // DELETE UN user (in routes/users.js)
-router.get('/del/:id', isAdmin, async (req, res) => {
+router.post('/users/:id/delete', isAdmin, async (req, res) => {
+  const id = req.params.id;
+
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).send('ID non valido');
+  }
+
+  try {
+    const user = await User.findById(id);
+
+    if (!user) {
+      return res.status(404).send('Utilisateur non trouvé');
+    }
+
+    // Protezione account ADMIN
+    if (user.role === 'admin') {
+      return res.status(403).send('Suppression interdite');
+    }
+
+    if (user.role === 'office') {
+      const groupId = user.groupId;
+
+      if (!groupId) {
+        return res.status(400).send('Groupe non défini');
+      }
+
+      // Recupera gli utenti del gruppo
+      const members = await User.find({
+        groupId,
+        role: { $in: ['office', 'field'] }
+      }).distinct('_id');
+
+      // Elimina punti e parcelle del gruppo e dei membri
+      await PointModel.deleteMany({
+        $or: [
+          { groupId },
+          { user: { $in: members } }
+        ]
+      });
+
+      await ParcelleModel.deleteMany({
+        $or: [
+          { groupId },
+          { user: { $in: members } }
+        ]
+      });
+
+      // Elimina responsabile e dichiaranti
+      await User.deleteMany({
+        _id: { $in: members }
+      });
+
+      // Elimina il gruppo
+      await Group.findOneAndDelete({ groupId });
+
+      console.log(`🔥 Gruppo ${groupId} eliminato completamente`);
+
+    } else {
+      // Elimina un singolo utente e i suoi dati
+      await PointModel.deleteMany({ user: id });
+      await ParcelleModel.deleteMany({ user: id });
+      await User.findByIdAndDelete(id);
+
+      console.log(`🔥 Utente ${user.pseudonyme} eliminato`);
+    }
+
+    return res.redirect('/users');
+
+  } catch (err) {
+    console.error('Errore durante la cancellazione:', err);
+    return res.status(500).send('Erreur serveur');
+  }
+});
+/*
+router.post('/users/:id/delete', isAdmin, async (req, res) => {
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id)) {
     console.log('ID non valido:', id);
@@ -662,7 +768,9 @@ router.get('/del/:id', isAdmin, async (req, res) => {
     // 2) Elimina tutti gli articoli di quell'utente
     const result = await PointModel.deleteMany({ user: id });
     console.log(`Eliminati ${result.deletedCount} articoli di ${deletedUser.pseudonyme}`);
-
+    
+    const parcellesResult = await ParcelleModel.deleteMany({ user: id });
+        console.log(`Parcelle eliminate: ${parcellesResult.deletedCount}`);
     // 3) Redirect alla lista utenti
     return res.redirect('/users');
 
@@ -671,7 +779,7 @@ router.get('/del/:id', isAdmin, async (req, res) => {
     return res.status(500).send('Errore server');
   }
 });
-
+*/
 router.param("id", async (req, res, next, id) => {
   try {
     const user = await User.findById(id);

@@ -76,32 +76,57 @@ Vous pourrez ajouter des signalements sur la carte.
     <!-- Nom du groupe -->
     <div>
       <label for="group" class="block text-sm font-medium text-gray-700">
-        Nom du groupe / communauté
+        Nom de votre groupe de travail
       </label>
       <input type="text" id="group" name="groupName"
-        placeholder="Ex. 9369 ou TOUC"
+        placeholder="Suivi environnemental"
         required
         class="input input-bordered w-full mt-1" />
     </div>
 
           
     <!-- Type de groupe -->
-    <div>
-      <label for="groupType" class="block text-sm font-medium text-gray-700">
-        Type de groupe
-      </label>
+ <!-- Type de groupe -->
 
-      <select
-        id="groupType"
-        name="groupType"
-        class="select select-bordered w-full mt-1"
-      >
-        <option value="maintenance">🏘️ Maintenance</option>
-        <option value="mobile-service">🚚 Service mobile</option>
-        <option value="observation">🔍 Observation</option>
-        <option value="community">👥 Communauté</option>
-      </select>
+<% if (typeof groupType !== 'undefined' &&
+       groupType === 'observation') { %>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700">
+      Type de groupe
+    </label>
+
+    <div class="bg-green-50 border border-green-200
+                text-green-800 rounded-lg p-3 mt-1">
+      🔍 Observation
     </div>
+
+    <input type="hidden"
+           name="groupType"
+           value="observation">
+  </div>
+
+<% } else { %>
+
+  <div>
+    <label for="groupType"
+           class="block text-sm font-medium text-gray-700">
+      Type de groupe
+    </label>
+
+    <select id="groupType"
+            name="groupType"
+            class="select select-bordered w-full mt-1">
+
+      <option value="maintenance">🏘️ Maintenance</option>
+      <option value="mobile-service">🚚 Service mobile</option>
+      <option value="observation">🔍 Observation</option>
+      <option value="community">👥 Communauté</option>
+
+    </select>
+  </div>
+
+<% } %>
         
 <!-- Services disponibles pour un groupe mobile -->
 <div id="mobile-services" class="hidden mt-3">
@@ -149,14 +174,14 @@ Vous pourrez ajouter des signalements sur la carte.
     id="pseudonyme"
     required
     class="input input-bordered w-full mt-1"
-    placeholder="Ex. Pallino"
+    placeholder="Ex. Responsable bureau"
   />
 </div>
 
     <!-- Password -->
     <div>
       <label for="password" class="block text-sm font-medium text-gray-700">
-        Password
+        Mot de passe
       </label>
       <input type="password" name="password" id="password" required
         class="input input-bordered w-full mt-1" />
@@ -167,7 +192,7 @@ Vous pourrez ajouter des signalements sur la carte.
 
     <!-- Bouton -->
     <button type="submit" class="btn btn-primary w-full mt-2">
-      🏢 Créer mon groupe
+      🏢 Créer mon espace 
     </button>
   </form>
 <% } else { %>
@@ -192,10 +217,11 @@ Vous pourrez ajouter des signalements sur la carte.
         });
     }
   }
-
+  
+if (groupType && mobileServices) {
   groupType.addEventListener('change', updateMobileServices);
-
   updateMobileServices();
+}
 </script>
 
 

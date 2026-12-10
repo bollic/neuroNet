@@ -4,14 +4,15 @@
 
 <div class="flex justify-center items-center min-h-screen">
   <div class="card shadow-lg w-full max-w-md p-6 bg-white mt-10">
-    <h2 class="text-xl font-semibold mb-4">Inscription rapide</h2>
+    <h2 class="text-xl font-semibold mb-4">Créer votre espace</h2>
 
-    <%- include('partials/signup-form', { 
-        role: typeof role !== 'undefined' ? role : 'field', 
-        group: typeof group !== 'undefined' ? group : '', 
-        groupName: typeof groupName !== 'undefined' ? groupName : null,
-        groups: typeof groups !== 'undefined' ? groups : [] 
-    }) %>
+<%- include('partials/signup-form', {
+    role: typeof role !== 'undefined' ? role : 'field',
+    group: typeof group !== 'undefined' ? group : '',
+    groupName: typeof groupName !== 'undefined' ? groupName : null,
+    groups: typeof groups !== 'undefined' ? groups : [],
+    groupType: typeof groupType !== 'undefined' ? groupType : null
+}) %>
 
   </div>
 </div>
