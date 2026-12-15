@@ -266,7 +266,27 @@
       color: #52665a;
       font-size: 14px;
     }
+    .footer-inner {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 20px;
+        }
 
+        .footer-contact {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .footer-contact a {
+          color: var(--green);
+          text-decoration: none;
+        }
+
+        .footer-contact a:hover {
+          text-decoration: underline;
+        }
     /* RESPONSIVE */
 
     @media (max-width: 760px) {
@@ -690,15 +710,25 @@
 
   </main>
 
-  <!-- FOOTER -->
+<!-- FOOTER -->
+<footer>
+  <div class="wrap footer-inner">
 
-  <footer>
-
-    <div class="wrap">
+    <div>
       Terria Geo — Terria Observation
     </div>
 
-  </footer>
+    <div class="footer-contact">
+      <strong>Contact et démonstration</strong>
+
+      <a href="mailto:terriageo@outlook.fr">
+        <i class="fas fa-envelope"></i>
+        terriageo@outlook.fr
+      </a>
+    </div>
+
+  </div>
+</footer>
 
 </body>
 </html>

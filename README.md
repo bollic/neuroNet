@@ -81,7 +81,7 @@ Des démonstrations et des essais peuvent être proposés aux organisations int�
 
 Pour toute demande d'information, démonstration ou collaboration :
 
-✉️ terria.project@gmail.com
+✉️ terriageo@outlook.fr
 
 ## Licence
 
