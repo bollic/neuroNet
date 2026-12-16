@@ -180,6 +180,15 @@ router.get('/observation', (req, res) => {
     user: req.session.user || null
   });
 });
+
+router.get('/mentions-legales', (req, res) => {
+  res.render('mentionsLegales');
+});
+
+router.get('/confidentialite', (req, res) => {
+  res.render('confidentialite');
+});
+
 // ===========================
 // GET /groups  → lista completa dei gruppi
 // ===========================

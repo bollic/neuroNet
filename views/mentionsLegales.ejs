@@ -1,0 +1,105 @@
+
+   <!-- views/mentionsLegales.ejs -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mentions légales | Terria Geo</title>
+
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      color: #374151;
+      background: #f9fafb;
+      line-height: 1.7;
+      margin: 0;
+      padding: 24px;
+    }
+
+    main {
+      max-width: 850px;
+      margin: 30px auto;
+      background: white;
+      padding: 32px;
+      border-radius: 12px;
+    }
+
+    h1, h2, a {
+      color: #7e22ce;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin-top: 30px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+
+    <a href="/">← Terria Geo</a>
+
+    <h1>Mentions légales</h1>
+
+    <h2>Édition du site</h2>
+
+        <p>
+        Terria Geo est un projet indépendant de plateforme
+        web cartographique collaborative, actuellement
+        en phase de développement et d'expérimentation.
+        Le service est proposé gratuitement.
+        </p>
+
+    <p>
+      Éditeur : [à compléter]<br>
+      Contact : terriageo@outlook.fr
+    </p>
+
+    <h2>Hébergement</h2>
+
+<p>
+  Hébergeur : Render Services, Inc.<br>
+  525 Brannan Street, Suite 300<br>
+  San Francisco, CA 94107, États-Unis<br>
+  Téléphone : +1 415 319 8186<br>
+  Contact : legal@render.com<br>
+  Site internet :
+  <a href="https://render.com">render.com</a>
+</p>
+
+    <h2>Propriété intellectuelle</h2>
+
+    <p>
+      Le code original, les interfaces et les contenus
+      propres à Terria Geo sont protégés par le droit
+      de la propriété intellectuelle.
+    </p>
+
+    <p>
+      Toute reproduction ou réutilisation non autorisée
+      est interdite, sous réserve des exceptions légales
+      et des licences applicables aux composants tiers.
+    </p>
+
+    <h2>Disponibilité du service</h2>
+
+    <p>
+      Terria Geo est actuellement proposé à titre
+      expérimental. Certaines fonctionnalités peuvent
+      évoluer ou être temporairement indisponibles.
+    </p>
+
+    <footer>
+      <%- include('partials/legalLinks') %>
+    </footer>
+
+  </main>
+</body>
+</html>
