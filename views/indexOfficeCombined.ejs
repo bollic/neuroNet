@@ -19,6 +19,7 @@
   #map { height: 80vh; width: 100%; }
   .leaflet-container { z-index: 0 !important; }
   .highlight-row { background-color: #fef08a; }
+  .custom-marker.point-marker-highlight > div { transform: scale(1.35);}
 </style>
 
 <div class="flex flex-row h-[80vh]">
@@ -217,7 +218,7 @@
 <script src="/js/profilePanel.js" defer></script>
 
 <script type="module"
-        src="/js/dataAuthorParcelle.js">
+        src="/js/dataOfficeCombined.js">
 </script>
 
 <%- include('layout/footerOffice') %>

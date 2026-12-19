@@ -29,3 +29,18 @@ body {
     font-size: 0.8rem;
   }
 }
+
+  @media (max-width: 1023.98px) {
+    #my-drawer:checked ~ .drawer-side {
+      pointer-events: none;
+    }
+
+    #my-drawer:checked ~ .drawer-side > .drawer-overlay {
+      pointer-events: none;
+      background: transparent;
+    }
+
+    #my-drawer:checked ~ .drawer-side > aside {
+      pointer-events: auto;
+    }
+  }

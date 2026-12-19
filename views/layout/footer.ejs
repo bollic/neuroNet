@@ -52,29 +52,28 @@
 
           <!-- Parcelles -->
           <a href="/indexZoneParcelle"
+   data-field-path="/indexZoneParcelle"
              class="text-center flex flex-col items-center py-1">
             <i class="fas fa-draw-polygon text-xl text-gray-700"></i>
             <span class="text-xs">Zones</span>
           </a>
 
-   <!-- Points -->
+ <!-- Points -->
 <% if (typeof showPointActions !== "undefined" && showPointActions) { %>
-
   <button id="search-btn"
           type="button"
+          data-field-path="/indexZoneGeo"
           class="flex flex-col items-center py-1">
-    <i class="fas fa-map-pin text-xl text-gray-700"></i>
+    <i class="fas fa-list-ul text-xl text-gray-700"></i>
     <span class="text-xs">Points</span>
   </button>
-
 <% } else { %>
-
   <a href="/indexZoneGeo?view=points"
+     data-field-path="/indexZoneGeo"
      class="flex flex-col items-center py-1">
     <i class="fas fa-map-pin text-xl text-gray-700"></i>
     <span class="text-xs">Points</span>
   </a>
-
 <% } %>
 
         
@@ -91,6 +90,7 @@
                 <% } %>
                   <!-- Vue d'ensemble -->
                     <a href="/indexZoneCombined"
+                    data-field-path="/indexZoneCombined"
                       class="text-center flex flex-col items-center py-1">
                       <i class="fas fa-map text-xl text-gray-700"></i>
                       <span class="text-xs">Ensemble</span>
@@ -125,7 +125,35 @@
 </footer>
 
 <% } %>
+<style>
+  footer [data-field-path] {
+    position: relative;
+  }
 
+  footer [data-field-path][aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 3px;
+    border-radius: 999px;
+    background: #570df8;
+  }
+</style>
+
+<script>
+  (() => {
+    const page = window.location.pathname;
+
+    document.querySelectorAll("footer [data-field-path]").forEach(item => {
+      if (item.dataset.fieldPath === page) {
+        item.setAttribute("aria-current", "page");
+      }
+    });
+  })();
+</script>
 <!-- I tuoi script personalizzati -->
 <script src="/js/popupMod.js"></script>
 

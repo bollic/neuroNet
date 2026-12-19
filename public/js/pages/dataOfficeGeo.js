@@ -1,8 +1,10 @@
-// public/js/features/pages/dataOfficeGeo.js
+// public/js/pages/dataOfficeGeo.js
 import { createCategoryRow, initEmojiPicker, initCategoryButtons, initCategorySave } from '/js/features/categories/officeCategories.js';
 import { initializeMap, getIconEmoji, createMapUpdater } from '../officeMap.js';
 import { createOfficeTable, initOfficeDataTable, initOfficeTableHover, initOfficeTableFilters } from '../officeTable.js';
-document.addEventListener("DOMContentLoaded", function () {
+import { loadBaseLayers } from "../mapLayers.js";
+
+document.addEventListener("DOMContentLoaded", async function () {
   let map;
   let layerGroup;
   let drawnItems;
@@ -123,7 +125,13 @@ setTimeout(() => {
   // ========================
  // initializeMap();
 ({ map, layerGroup, drawnItems } = initializeMap() || {});
+      if (!map) return;
 
+      try {
+        await loadBaseLayers(map);
+      } catch (err) {
+        console.error("Erreur initialisation layers IGN:", err);
+      }
 const updateMap = createMapUpdater({
   map,
   layerGroup,

@@ -8,6 +8,7 @@ export let map = null;
 export let parcelles = [];
 export let drawnItems = null;
 export let parcellesLayer = null;
+let getParcelleColor = null;
 export let highlightTableRow = () => {};
 
 const parcellesLayersMap = new Map();
@@ -40,6 +41,7 @@ export function setParcellesDeps(deps) {
     parcelles = deps.parcelles || parcelles;
     drawnItems = deps.drawnItems || drawnItems;
     parcellesLayer = deps.parcellesLayer || parcellesLayer;
+    getParcelleColor = deps.getParcelleColor || null;
     highlightTableRow = deps.highlightTableRow || highlightTableRow;
 }
 
@@ -80,7 +82,13 @@ export function updateMap() {
 
  const geoLayer = L.geoJSON(geoJson, {
     interactive: true,
-
+        style: getParcelleColor ? {
+        color: getParcelleColor(parcelle.category),
+        fillColor: getParcelleColor(parcelle.category),
+        weight: 3,
+        opacity: 0.7,
+        fillOpacity: 0.2
+    } : undefined,
     onEachFeature: (feature, layer) => {
          console.log("🧪 onEachFeature ATTIVATO", parcelle._id);
        // const id = parcelle._id;

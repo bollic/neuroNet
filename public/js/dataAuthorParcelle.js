@@ -1,4 +1,4 @@
-// dataAuthorParcelle.js
+// public/js/dataAuthorParcelle.js
 import { loadCategories } from "./mapCommon.js";
 import { initializeMap } from "./mapCore.js";
 import { loadBaseLayers,  getLayer } from "./mapLayers.js";

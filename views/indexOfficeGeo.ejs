@@ -25,7 +25,7 @@
   <input id="my-drawer" type="checkbox" class="drawer-toggle" />
 
   <!-- CONTENUTO PRINCIPALE -->
-<div class="drawer-content flex flex-col relative p-4 pt-1">
+<div class="drawer-content flex flex-col relative z-0 p-4 pt-1">
 
     <a class="fixed top-16 left-3 z-[2000]">
       <label for="my-drawer" class="btn btn-circle btn-primary btn-sm shadow-xl">
@@ -147,17 +147,29 @@
     </div>
   <% } %>
 </div>
+      <!-- MAPPA -->
+      <div class="relative w-full">
 
-    <!-- MAPPA -->
-    <div id="map" class="w-full rounded-lg "></div>
-  
+        <div id="map" class="w-full rounded-lg"></div>
+
+        <%- include('partials/layerControls') %>
+
+      </div>
+
   </div>
 
-  <div class="drawer-side">
+  <div class="drawer-side z-10">
   <label for="my-drawer" class="drawer-overlay"></label>
 
   <aside class="w-64 sm:w-72 md:w-80 lg:w-96 bg-base-200 p-4 overflow-y-auto pb-20">
-      
+          <div class="mb-2 flex justify-end lg:hidden">
+    <button type="button"
+            class="btn btn-ghost btn-sm btn-square"
+            aria-label="Fermer la liste"
+            onclick="document.getElementById('my-drawer').click()">
+      ×
+    </button>
+  </div>
     <!-- 🔧 Gestione info gruppo -->
       <div class="mb-4">
        <a href="/groups/<%= group.groupId %>"

@@ -7,7 +7,7 @@
 <% if (parcelles && parcelles.length > 0) { %>
   <ul class="space-y-2 text-sm">
     <% parcelles.forEach((p, idx) => { %>
-      <li class="border-b pb-1">
+     <li class="parcelle-item border-b pb-1" data-id="<%= p._id %>">
         <span class="font-medium"><%= idx + 1 %>.</span>
         <%= p.name %>
       </li>
@@ -26,10 +26,12 @@
 <% if (points && points.length > 0) { %>
   <ul class="space-y-2 text-sm">
     <% points.forEach((pt, idx) => { %>
-      <li class="border-b pb-1">
+     <li class="combined-point-item border-b pb-1" data-point-id="<%= pt._id %>">
+      <button type="button" class="block w-full text-left">
         <span class="font-medium"><%= idx + 1 %>.</span>
         <%= pt.name || "Point" %>
-      </li>
+      </button>
+    </li>
     <% }) %>
   </ul>
 <% } else { %>

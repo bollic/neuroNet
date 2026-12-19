@@ -1,8 +1,9 @@
-// dataOfficeParcelle.js
+// public/js/dataOfficeParcelle.js
 import { updateInsightPanel } from "./officeParcelleInsights.js";
 import { createOfficeParcelleTable, initOfficeParcelleFilters, initOfficeParcelleTableMapInteractions } from "./officeParcelleTable.js";
 import { initializeOfficeParcelleMap, createParcelleMapUpdater } from "./officeParcelleMap.js";
-document.addEventListener("DOMContentLoaded", function() { 
+import { loadBaseLayers } from "./mapLayers.js";
+document.addEventListener("DOMContentLoaded", async function() { 
     let map; 
     let layerGroup;  
     let drawnItems;  
@@ -29,8 +30,14 @@ document.addEventListener("DOMContentLoaded", function() {
 // Avvio mappa
 // ========================
     const mapComponents = initializeOfficeParcelleMap();
-if (!mapComponents) return;
-  ({ map, layerGroup, drawnItems } = mapComponents);
+      if (!mapComponents) return;
+        ({ map, layerGroup, drawnItems } = mapComponents);
+
+      try {
+        await loadBaseLayers(map);
+      } catch (err) {
+        console.error("Erreur initialisation layers IGN:", err);
+      }
   // ========================
 // Collegamento poligoni e tabella
 // ========================
@@ -40,7 +47,8 @@ const updateMap = createParcelleMapUpdater(
   map,
   layerGroup,
   drawnItems,
-  parcelLayers
+  parcelLayers,
+  parcelles
 );
   const { table, dtParcelles } = createOfficeParcelleTable(parcelles);
 // ==========================

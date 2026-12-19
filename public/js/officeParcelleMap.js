@@ -1,5 +1,7 @@
 
-// officeParcelleMap.js
+// public/js/officeParcelleMap.js
+
+import { createParcelleColorMap } from "./parcelleColors.js";
 
 export function initializeOfficeParcelleMap() {
   if (!window.L) {
@@ -37,16 +39,11 @@ export function initializeOfficeParcelleMap() {
 
 import { getParcelleEmoji } from "./officeParcelleInsights.js";
 
-export function createParcelleMapUpdater(map, layerGroup, drawnItems, parcelLayers) {
+export function createParcelleMapUpdater(map, layerGroup,
+   drawnItems, parcelLayers,
+  allParcelles) {
+const getParcelleColor = createParcelleColorMap(allParcelles);
 
-  function getColorForCategory(cat, colorMap, defaultColors, colorIndexRef) {
-    if (!colorMap[cat]) {
-      colorMap[cat] =
-        defaultColors[colorIndexRef.index % defaultColors.length];
-      colorIndexRef.index++;
-    }
-    return colorMap[cat];
-  }
 
   async function updateMap(parcelles) {
     console.log("updateMap triggered");
@@ -57,19 +54,9 @@ export function createParcelleMapUpdater(map, layerGroup, drawnItems, parcelLaye
     if (!Array.isArray(parcelles) || parcelles.length === 0) return;
 
     const polygons = [];
-    const defaultColors = [
-      "red", "green", "orange", "yellow",
-      "violet", "black", "grey", "blue"
-    ];
-    const colorMap = {};
-    const colorIndexRef = { index: 0 };
+   
 
-    parcelles.forEach(parcelle => {
-      const cat = parcelle.category || "";
-      getColorForCategory(cat, colorMap, defaultColors, colorIndexRef);
-    });
-
-    console.log("🖌️ Mappa colori categorie:", colorMap);
+   // console.log("🖌️ Mappa colori categorie:", colorMap);
 
     parcelles.forEach(parcelle => {
       if (
@@ -94,8 +81,7 @@ export function createParcelleMapUpdater(map, layerGroup, drawnItems, parcelLaye
         }
       };
 
-      const category = geoJson.properties.category || "";
-      const color = colorMap[category] || "blue";
+ const color = getParcelleColor(parcelle.category);
 
       const geoLayer = L.geoJSON(geoJson, {
         style: {
