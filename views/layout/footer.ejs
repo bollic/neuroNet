@@ -36,94 +36,77 @@
 
   <% } else { %>
 
-    <!-- NAVIGAZIONE ESISTENTE -->
-    <div class="flex justify-around items-center py-2 text-sm">
+ <!-- NAVIGAZIONE ESISTENTE -->
+<%
+  const fieldMode = typeof mode !== "undefined" && mode === "field";
+  const pointActions = typeof showPointActions !== "undefined" && showPointActions;
+  const parcelleActions = typeof showParcelleActions !== "undefined" && showParcelleActions;
+  const fieldProfile = fieldMode && (pointActions || parcelleActions);
+  const addClasses = "bg-primary text-white rounded-full w-11 h-11 shadow-md flex items-center justify-center";
+%>
 
-      <div class="flex w-full items-center justify-around px-2">
-       <% if (user && !(typeof showPointActions !== "undefined" && showPointActions)) { %>
-            <a href="/openZoneGeo/<%= user.groupId %>"
-              target="_blank"
-              class="btn btn-sm btn-outline">
-              🌍 Vue publique
-            </a>
-          <% } %>
+<div class="flex justify-around items-center py-2 text-sm">
+  <div class="flex w-full items-center justify-around px-2">
+    <% if (user && !fieldProfile) { %>
+      <a href="/openZoneGeo/<%= user.groupId %>" target="_blank"
+         class="btn btn-sm btn-outline">🌍 Vue publique</a>
+    <% } %>
 
-        <% if (typeof mode !== "undefined" && mode === "field") { %>
+    <% if (fieldMode) { %>
+      <a href="/indexZoneParcelle" data-field-path="/indexZoneParcelle"
+         class="text-center flex flex-col items-center py-1">
+        <i class="fas fa-draw-polygon text-xl text-gray-700"></i>
+        <span class="text-xs">Zones</span>
+      </a>
 
-          <!-- Parcelles -->
-          <a href="/indexZoneParcelle"
-   data-field-path="/indexZoneParcelle"
-             class="text-center flex flex-col items-center py-1">
-            <i class="fas fa-draw-polygon text-xl text-gray-700"></i>
-            <span class="text-xs">Zones</span>
-          </a>
+      <% if (pointActions) { %>
+        <button id="search-btn" type="button" data-field-path="/indexZoneGeo"
+                class="flex flex-col items-center py-1">
+          <i class="fas fa-list-ul text-xl text-gray-700"></i>
+          <span class="text-xs">Points</span>
+        </button>
+      <% } else { %>
+        <a href="/indexZoneGeo?view=points" data-field-path="/indexZoneGeo"
+           class="flex flex-col items-center py-1">
+          <i class="fas fa-map-pin text-xl text-gray-700"></i>
+          <span class="text-xs">Points</span>
+        </a>
+      <% } %>
 
- <!-- Points -->
-<% if (typeof showPointActions !== "undefined" && showPointActions) { %>
-  <button id="search-btn"
-          type="button"
-          data-field-path="/indexZoneGeo"
-          class="flex flex-col items-center py-1">
-    <i class="fas fa-list-ul text-xl text-gray-700"></i>
-    <span class="text-xs">Points</span>
-  </button>
-<% } else { %>
-  <a href="/indexZoneGeo?view=points"
-     data-field-path="/indexZoneGeo"
-     class="flex flex-col items-center py-1">
-    <i class="fas fa-map-pin text-xl text-gray-700"></i>
-    <span class="text-xs">Points</span>
-  </a>
+      <% if (pointActions) { %>
+        <button id="open-add-point" type="button" aria-label="Ajouter un point"
+                class="<%= addClasses %>">
+          <i class="fas fa-plus text-xl" aria-hidden="true"></i>
+        </button>
+      <% } else if (parcelleActions) { %>
+        <a href="/addParcelle" aria-label="Ajouter une parcelle"
+           class="<%= addClasses %>">
+          <i class="fas fa-plus text-xl" aria-hidden="true"></i>
+        </a>
+      <% } %>
+
+      <a href="/indexZoneCombined" data-field-path="/indexZoneCombined"
+         class="text-center flex flex-col items-center py-1">
+        <i class="fas fa-map text-xl text-gray-700"></i>
+        <span class="text-xs">Ensemble</span>
+      </a>
+
+      <% if (fieldProfile) { %>
+        <button id="profile-btn" type="button"
+                class="flex flex-col items-center justify-center gap-1">
+          <span class="w-7 h-7 rounded-full bg-primary text-white
+                       flex items-center justify-center text-sm font-semibold">
+            <%= (user?.pseudonyme || "?").charAt(0).toUpperCase() %>
+          </span>
+          <span class="text-xs">Profil</span>
+        </button>
+      <% } %>
+    <% } %>
+  </div>
+</div>
+
 <% } %>
-
-        
-          <% if (typeof showPointActions !== "undefined" && showPointActions) { %>
-                <button
-                  id="open-add-point"
-                  type="button"
-                  aria-label="Ajouter un point"
-                  class="bg-primary text-white rounded-full
-                        w-11 h-11 shadow-md
-                        flex items-center justify-center">
-                  <i class="fas fa-plus text-xl"></i>
-                </button>
-                <% } %>
-                  <!-- Vue d'ensemble -->
-                    <a href="/indexZoneCombined"
-                    data-field-path="/indexZoneCombined"
-                      class="text-center flex flex-col items-center py-1">
-                      <i class="fas fa-map text-xl text-gray-700"></i>
-                      <span class="text-xs">Ensemble</span>
-                    </a>
-          <% if (typeof showPointActions !== "undefined" && showPointActions) { %>
-                <button id="profile-btn"
-                            type="button"
-                            class="flex flex-col items-center justify-center gap-1">
-
-                      <span class="w-7 h-7 rounded-full
-                                  bg-primary text-white
-                                  flex items-center justify-center
-                                  text-sm font-semibold">
-
-                        <%= (user?.pseudonyme || "?").charAt(0).toUpperCase() %>
-
-                      </span>
-
-                      <span class="text-xs">Profil</span>
-
-                    </button>
-              <% } %>       
-            <% } %>
-      
-
-      </div>
-
-    </div>
-
-  <% } %>
-
 </footer>
-
 <% } %>
 <style>
   footer [data-field-path] {
@@ -141,6 +124,33 @@
     border-radius: 999px;
     background: #570df8;
   }
+
+@media (max-width: 767px) and (max-height: 360px) {
+  footer.public-map-footer {
+    bottom: 4px;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .public-map-footer > div {
+    padding-block: 0;
+  }
+
+  .public-map-footer button {
+    flex-direction: row;
+    justify-content: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+
+  .public-map-footer button i {
+    font-size: 15px;
+    line-height: 1;
+  }
+}
+
 </style>
 
 <script>

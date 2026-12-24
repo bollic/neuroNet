@@ -1,5 +1,5 @@
 
-// officeParcelleTable.js
+// public/js/officeParcelleTable.js
 
 export function createOfficeParcelleTable(parcelles) {
 
@@ -29,9 +29,18 @@ export function createOfficeParcelleTable(parcelles) {
         data: null,
         title: 'Action',
         orderable: false,
-        render: function(data, type, row) {
-          return `<a href="/delete/${row._id}" class="btn btn-xs btn-error"><i class="fas fa-trash"></i></a>`;
-        }
+ render: function (data, type, row) {
+  return `
+    <form method="post"
+          action="/delete-parcelle/${encodeURIComponent(row._id)}"
+          onclick="event.stopPropagation()"
+          onsubmit="return confirm('Supprimer cette parcelle ?')">
+      <button type="submit" class="btn btn-xs btn-error"
+              aria-label="Supprimer la parcelle">
+        <i class="fas fa-trash" aria-hidden="true"></i>
+      </button>
+    </form>`;
+}
       }
     ],
 

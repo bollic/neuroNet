@@ -88,13 +88,7 @@ window.points.forEach(pt => {
 });
 
 if (bounds.isValid()) {
-  map.fitBounds(bounds, { padding: [150, 150] });
-
-  setTimeout(() => {
-   
-    map.setZoom(13);
-    console.log("ZOOM DOPO =", map.getZoom());
-  }, 300);
+  map.fitBounds(bounds, { padding: [40, 40] });
 }
 
 console.log(window.points[0])

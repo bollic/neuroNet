@@ -1,6 +1,6 @@
 <!-- views/indexOfficeGeo.ejs-->
 
-<%- include('layout/headerOfficeGeo') %>
+<%- include('layout/headerOfficeGeo', { showOfficeGroupInfo: true }) %>
 
 <link rel="stylesheet" href="/css/map.css">
 <link rel="stylesheet" href="/css/indexOfficeGeo.css">
@@ -27,11 +27,6 @@
   <!-- CONTENUTO PRINCIPALE -->
 <div class="drawer-content flex flex-col relative z-0 p-4 pt-1">
 
-    <a class="fixed top-16 left-3 z-[2000]">
-      <label for="my-drawer" class="btn btn-circle btn-primary btn-sm shadow-xl">
-        ☰
-      </label>
-    </a>
     
 <% if (group && group.groupType === "mobile-service") { %>
 
@@ -52,106 +47,19 @@
   <% } %>
 
 <% } %>
-    <!-- 🔗 Invitation privée (compacte) -->
-<div class="mt-2 p-2 bg-base-100 rounded-lg border border-dashed text-sm">
-
-  <div class="flex items-center justify-between mb-1">
-    <h4 class="font-semibold text-sm">
-      🔗 Inviter des déclarants
-    </h4>
-
-    <span class="text-xs text-warning">
-      🔒 Lien privé
-    </span>
-  </div>
-   <% if (justCreatedGroup) { %>
-    <div class="mb-2 p-2 bg-success/10 border border-success rounded text-success text-xs">
-      🎉 Votre groupe est prêt !  
-      Envoyez ce lien aux membres pour commencer à recevoir des signalements.
-    </div>
-  <% } %>
-  <% if (!categories || categories.length === 0) { %>
-        <div class="alert alert-warning mt-4">
-          <span>
-            ⚠️ Aucune catégorie définie.<br>
-            Les déclarants ne pourront pas classer les signalements.<br>
-            💡 Conseil : créez des catégories avant d'inviter des déclarants.
-          </span>
-        </div>
-      <% } %>
-  <div class="flex items-center gap-2">
-    <input
-      type="text"
-      readonly
-      class="input input-bordered input-xs w-full"
-      value="<%= baseUrl %>/join/<%= group.groupId %>"
-    />
-
-    <button
-      type="button"
-      id="copy-invite-btn"
-      class="btn btn-xs btn-outline">
-      Copier
-    </button>
-  </div>
-  <% if (group && group.groupType === "mobile-service") { %>
-
-<div class="mt-3 p-2 bg-base-100 rounded-lg border">
-
-  <h4 class="font-semibold text-sm">
-    📱 Lien client
-  </h4>
-
-  <input
-    type="text"
-    readonly
-    class="input input-bordered input-xs w-full"
-    value="<%= baseUrl %>/service/<%= group.groupId %>"
-  />
-
-</div>
-
-<% } %>
-</div>
-
-<!-- 🏷️ CONTEXTE DU GROUPE -->
-<div class="mt-1 mb-1 p-2 bg-base-100 rounded-xl shadow-sm">
-
-<div class="flex items-center gap-2 flex-wrap">
-   <h1 class="text-lg font-semibold text-gray-800 leading-tight">
-      🏷️ <%= group?.name || "Groupe" %>
-    </h1>
-
-   <% if (group?.isPublic) { %>
-      <span class="badge badge-success badge-xs leading-none">
-        🌍 Public
-      </span>
-    <% } else { %>
-      <span class="badge badge-warning badge-xs leading-none">
-        🔒 Privé
-      </span>
-  <% } %>
-
-    <span class="text-xs text-gray-500 ml-1 leading-tight">
-      <%= group?.description || "Aucune description" %>
-    </span>
-</div>
-
-  <% if (group?.keywords && group.keywords.length > 0) { %>
-    <div class="mt-2 flex flex-wrap gap-2">
-      <% group.keywords.forEach(k => { %>
-        <span class="badge badge-outline badge-sm">
-          <%= k %>
-        </span>
-      <% }) %>
-    </div>
-  <% } %>
-</div>
+  
       <!-- MAPPA -->
       <div class="relative w-full">
 
         <div id="map" class="w-full rounded-lg"></div>
-
+          <div class="absolute top-3 left-14 z-10 lg:hidden">
+            <button type="button"
+                    class="btn btn-primary btn-circle btn-sm shadow-lg"
+                    aria-label="Ouvrir le menu des signalements"
+                    onclick="document.getElementById('my-drawer').click()">
+              ☰
+            </button>
+          </div>
         <%- include('partials/layerControls') %>
 
       </div>
@@ -177,6 +85,42 @@
           ✏️ Modifier les informations du groupe
         </a>
       </div>
+
+      <details class="mb-4 p-3 bg-base-100 rounded-lg" <%= justCreatedGroup ? "open" : "" %>>
+          <summary class="cursor-pointer font-semibold text-sm">
+            Inviter des déclarants
+          </summary>
+
+          <% if (justCreatedGroup) { %>
+            <p class="mt-2 text-xs">Votre groupe est prêt. Envoyez ce lien à vos déclarants.</p>
+          <% } %>
+
+          <% if (!categories || categories.length === 0) { %>
+            <p class="mt-2 text-xs text-warning">
+              Créez des catégories avant d’inviter des déclarants.
+            </p>
+          <% } %>
+
+          <p class="mt-2 text-xs">🔒 Lien privé</p>
+          <div class="mt-1 flex items-center gap-2">
+            <input type="text" readonly
+                  aria-label="Lien privé d’invitation"
+                  class="input input-bordered input-xs min-w-0 flex-1"
+                  value="<%= baseUrl %>/join/<%= group.groupId %>">
+            <button type="button" id="copy-invite-btn" class="btn btn-xs btn-outline">
+              Copier
+            </button>
+          </div>
+        </details>
+
+        <% if (group && group.groupType === "mobile-service") { %>
+          <div class="mb-4 p-3 bg-base-100 rounded-lg">
+            <h4 class="mb-2 font-semibold text-sm">Lien client</h4>
+            <input type="text" readonly aria-label="Lien client"
+                  class="input input-bordered input-xs w-full"
+                  value="<%= baseUrl %>/service/<%= group.groupId %>">
+          </div>
+        <% } %>
       <!-- Filtro -->
       <div class="flex flex-col gap-2 my-3">
          

@@ -1153,29 +1153,46 @@ console.log(`✅ Punto lat=${lat}, lng=${lng} rimosso da parcella ${parcelleId}`
   }
 });
 
-router.get('/delete-parcelle/:id', isAuthenticated, async (req, res) => {
-    console.log("\n🌐 MATCHED ROUTE: /delete-parcelle/:id");
-  console.log("URL richiesto:", req.originalUrl);
-  console.log("Param id:", req.params.id);
-
+router.post('/delete-parcelle/:id', isAuthenticated, async (req, res) => {
   const userId = req.session.user?._id;
   const parcelleId = req.params.id;
 
-  try {
-    const parcelle = await ParcelleModel.findOne({ _id: parcelleId, user: userId });
+  // Il modulo deve partire da una pagina di Terria.
+  if (req.get('Sec-Fetch-Site') !== 'same-origin') {
+    return res.sendStatus(403);
+  }
 
-    if (!parcelle) {
-      console.warn(`⚠️ Parcelle non trovata o accesso non autorizzato`);
-      return res.status(404).send('Parcelle non trovata o accesso non autorizzato');
+  if (!mongoose.Types.ObjectId.isValid(parcelleId)) {
+    return res.sendStatus(400);
+  }
+
+  try {
+    const user = await User.findById(userId);
+    if (!user) return res.sendStatus(403);
+
+    let filtro;
+    let pagina;
+
+    if (user.role === 'field') {
+      filtro = { _id: parcelleId, user: userId };
+      pagina = '/indexZoneParcelle?view=parcelles';
+    } else if (user.role === 'office' && user.groupId) {
+      filtro = { _id: parcelleId, groupId: user.groupId };
+      pagina = '/indexOfficeParcelle';
+    } else {
+      return res.sendStatus(403);
     }
 
-    await ParcelleModel.deleteOne({ _id: parcelleId });
+    const risultato = await ParcelleModel.deleteOne(filtro);
 
-    console.log(`🗑️ Parcelle ${parcelleId} eliminata con successo`);
-    res.redirect('/indexZoneParcelle?view=parcelles');
+    if (risultato.deletedCount === 0) {
+      return res.status(404).send('Parcelle introuvable.');
+    }
+
+    return res.redirect(303, pagina);
   } catch (err) {
-    console.error('❌ Errore durante l\'eliminazione della parcella:', err);
-    res.status(500).send('Errore del server');
+    console.error('Erreur lors de la suppression de la parcelle', err);
+    return res.sendStatus(500);
   }
 });
 

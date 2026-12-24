@@ -19,12 +19,15 @@
 
         <%= parcelle.name %>
 
-        <a
-          href="/delete-parcelle/<%= parcelle._id %>"
-          class="ml-2 text-red-600"
-        >
-          🗑
-        </a>
+        <form method="post"
+              action="/delete-parcelle/<%= parcelle._id %>"
+              class="inline"
+              onclick="event.stopPropagation()"
+              onsubmit="return confirm('Supprimer cette parcelle ?')">
+          <button type="submit" class="ml-2 text-red-600" aria-label="Supprimer la parcelle">
+            🗑
+          </button>
+        </form>
 
       </li>
 

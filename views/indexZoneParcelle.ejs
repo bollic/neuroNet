@@ -115,35 +115,6 @@
     });
 
 </script>
-     <!-- 🔥 BOTTONE ADD SEMPRE VISIBILE -->
-
-<!-- 🔥 GLOBAL FLOATING BUTTON (FORZA SOPRA TUTTO) -->
-<div style="
-  position: fixed;
-  bottom: 64px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2147483647;
-  pointer-events: auto;
-">
-  <a href="/addParcelle">
-    <button style="
-      background: #facc15;
-      color: black;
-      padding: 12px 20px;
-      border-radius: 9999px;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-      border: none;
-    ">
-
-      <span>➕</span>
-      <span>Ajouter</span>
-
-    </button>
-  </a>
-
-</div>
 
 <script>
 
@@ -155,4 +126,11 @@ window.parcelles = <%- JSON.stringify(parcelles || []) %>;
 </script>
 
 <script type="module" src="/js/dataAuthorParcelle.js" defer></script>
-<%- include('layout/footer') %>
+<% if (mode === "field") { %>
+  <%- include('partials/profilePanel') %>
+  <script src="/js/profilePanel.js" defer></script>
+<% } %>
+
+<%- include('layout/footer', {
+  showParcelleActions: mode === "field"
+}) %>

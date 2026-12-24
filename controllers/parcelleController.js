@@ -12,9 +12,6 @@ const { checkPlanLimit } = require('../services/planService');
 const { validateCategory } = require('../services/categoryService');
 const { parsePolygonGeoJSON } = require('../services/geoService');
 
-const { loadBuildings } = require('../utils/gisUtils');
-
-
 exports.getOfficeParcelle = async (req, res) => {
   try {
     const currentUser = await User.findById(req.session.user._id);
@@ -45,10 +42,8 @@ const { fieldUsers, parcellesRaw } =
         category: cats.length ? cats.join(', ') : '',
         icon: p.icon || null,
         coordinates: p.geometry?.coordinates || [],
-        icon: p.icon || null,
         area: p.area,
         buildingPercent: p.buildingPercent,
-        coordinates: p.geometry?.coordinates || [],
         userEmail: p.user?.pseudonyme || p.user?.email || '❓',
         userId: p.user?._id?.toString() || null,
         createdAtFormatted: date
@@ -168,43 +163,12 @@ try {
   });
 }
 const { name: cleanCategory, icon } = categoryData;
- let geometry, newParcelleVertices, area, buildingPercent = 0;
+ let geometry, newParcelleVertices, area;
+
 try {
   const parsed = parsePolygonGeoJSON(polygon);
   geometry = parsed.geometry;
-
-    // 👇 AGGIUNGI QUI
   area = turf.area(geometry);
-
-  const buildings = loadBuildings();
-  let totalBuildingsArea = 0;
-
-// per ogni edificio...
-for (const building of buildings.features) {
-   // centro dell'edificio
-    const center = turf.centroid(building);
-    // qui in seguito controlleremo se è nella parcella
-
-       // è dentro la parcella?
-    const inside = turf.booleanPointInPolygon(center, geometry);
-
-       if (inside) {
-        const areaBuilding = turf.area(building);
-        totalBuildingsArea += areaBuilding;
-    }
-}
-
-// calcolo della percentuale
- buildingPercent = (totalBuildingsArea / area) * 100;
-console.log("🏢 Area bâtiments:", totalBuildingsArea);
-console.log("🏢 % bâtiments:", buildingPercent.toFixed(2), "%");
-console.log("🏢 % bâtiments:", buildingPercent);
-  console.log("📐 Area parcella:", area, "m²");
-  console.log(
-    "🏢 Bâtiments caricati:",
-    buildings.features.length
-);
-
   newParcelleVertices = parsed.verticesCount;
 } catch (err) {
   return res.status(400).json({
@@ -232,8 +196,7 @@ if (!planCheck.allowed) {
       category: cleanCategory,
       icon,            // ✅ SALVATA
       geometry,
-      area,  
-      buildingPercent,
+      area,
       groupId: fieldUser.groupId,
     });
     console.log("👉 groupId usato per la nuova parcella:", fieldUser.groupId);
