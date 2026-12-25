@@ -37,8 +37,6 @@ export function initializeOfficeParcelleMap() {
   return { map, layerGroup, drawnItems };
 }
 
-import { getParcelleEmoji } from "./officeParcelleInsights.js";
-
 export function createParcelleMapUpdater(map, layerGroup,
    drawnItems, parcelLayers,
   allParcelles) {
@@ -93,15 +91,19 @@ const getParcelleColor = createParcelleColorMap(allParcelles);
         },
 
         onEachFeature: function (feature, layer) {
-          const popupContent = `
-            <div>
-              <strong>${feature.properties.name}</strong><br>
-              Catégorie: ${feature.properties.category}<br>
-              Utilisateur: ${feature.properties.user}
-            </div>
-          `;
+      const popupContent = document.createElement("div");
+const title = document.createElement("strong");
+title.textContent = feature.properties.name;
 
-          layer.bindPopup(popupContent);
+popupContent.append(
+  title,
+  document.createElement("br"),
+  `Catégorie: ${feature.properties.category}`,
+  document.createElement("br"),
+  `Utilisateur: ${parcelle.userEmail || "—"}`
+);
+
+layer.bindPopup(popupContent);
           layer._parcelleId = feature.properties._id;
 
           layer.on("mouseover", function () {
@@ -128,34 +130,7 @@ const getParcelleColor = createParcelleColorMap(allParcelles);
         }
       });
 
-      const coords = parcelle.geometry?.coordinates || parcelle.coordinates;
-
-      if (!coords || !Array.isArray(coords) || coords.length === 0) return;
-
-      function addMarker(lat, lng) {
-        const emoji = getParcelleEmoji(parcelle);
-
-        L.marker([lat, lng], {
-          icon: L.divIcon({
-            html: `<div style="font-size:22px;">${emoji}</div>`,
-            className: "emoji-marker",
-            iconSize: [24, 24],
-            iconAnchor: [12, 12]
-          })
-        }).addTo(layerGroup);
-      }
-
-      if (Array.isArray(coords[0][0])) {
-        coords.forEach(ring => {
-          ring.forEach(coord => {
-            const [lng, lat] = coord;
-            addMarker(lat, lng);
-          });
-        });
-      } else if (coords.length === 2) {
-        const [lng, lat] = coords;
-        addMarker(lat, lng);
-      }
+    
     });
 
     if (polygons.length === 1) {

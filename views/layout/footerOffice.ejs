@@ -6,22 +6,21 @@
 
 <div class="flex flex-wrap items-center justify-center gap-6 px-2">
       <!-- 📐 Parcelles -->
-        <a href="/indexOfficeParcelle" class="text-center flex flex-col items-center py-1">
+        <a href="/indexOfficeParcelle" class="text-center flex flex-col items-center py-1" data-nav-link>
           <i class="fas fa-draw-polygon text-lg text-green-600"></i>
           <span class="text-xs">Zones</span>
         </a>
-
              <!-- 📍 Points -->
-        <a href="/indexOfficeGeo" class="text-center flex flex-col items-center py-1">
+        <a href="/indexOfficeGeo" class="text-center flex flex-col items-center py-1" data-nav-link>
           <i class="fas fa-map-pin text-lg text-indigo-600"></i>
           <span class="text-xs">Signalements</span>
         </a>
- <!-- Vue d'ensemble -->
-<a href="/indexOfficeCombined"
-   class="text-center flex flex-col items-center py-1">
-  <i class="fas fa-map text-lg text-gray-700"></i>
-  <span class="text-xs">Ensemble</span>
-</a>
+        <!-- Vue d'ensemble -->
+        <a href="/indexOfficeCombined"
+          class="text-center flex flex-col items-center py-1" data-nav-link>
+          <i class="fas fa-map text-lg text-gray-700"></i>
+          <span class="text-xs">Ensemble</span>
+        </a>
           <!-- 👤 Profil -->
           <% if (typeof user !== "undefined" && user) { %>
             <button id="profile-btn"
@@ -43,7 +42,8 @@
   </div>
 </footer>
 
-
+<link rel="stylesheet" href="/css/footerNav.css">
+<script src="/js/footerNav.js" defer></script>
 <!-- I tuoi script personalizzati -->
 <script src="/js/popupMod.js"></script>
 

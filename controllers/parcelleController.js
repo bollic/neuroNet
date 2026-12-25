@@ -127,7 +127,11 @@ exports.addParcelle = async (req, res) => {
   console.error("❌ userId non valido:", userId);
   return res.status(400).json({ message: "userId non valido" });
 }
-    const { name, polygon, category } = req.body;
+   const { name, polygon, category, status = "A_VERIFIER" } = req.body;
+
+    if (!["OK", "NON_CONFORME", "A_VERIFIER"].includes(status)) {
+      return res.status(400).json({ success: false, message: "Statut invalide." });
+    }
     console.log("🧾 Body ricevuto per parcella:", req.body);
     if (!name || !polygon) {
       return res.status(400).json({ message: "Tutti i campi sono obbligatori" });
@@ -197,6 +201,7 @@ if (!planCheck.allowed) {
       icon,            // ✅ SALVATA
       geometry,
       area,
+      status,
       groupId: fieldUser.groupId,
     });
     console.log("👉 groupId usato per la nuova parcella:", fieldUser.groupId);

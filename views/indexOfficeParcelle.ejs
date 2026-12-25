@@ -13,11 +13,14 @@
    <!-- Contenuto principale (mappa) -->
 <div class="drawer-content flex flex-col relative z-0"> 
      <!-- Pulsante toggle -->       
-   <a class="absolute top-4 left-4 z-50">
-          <label for="my-drawer" class="btn btn-primary btn-sm shadow-lg">
-            ☰ Menu
-          </label>
-        </a>
+   <div class="absolute top-3 left-14 z-50 lg:hidden">
+      <button type="button"
+              class="btn btn-primary btn-circle btn-sm shadow-lg"
+              aria-label="Ouvrir la liste des zones"
+              onclick="document.getElementById('my-drawer').click()">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+      </button>
+    </div>
           
       <!-- Insight panel overlay -->
 

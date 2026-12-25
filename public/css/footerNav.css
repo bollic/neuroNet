@@ -1,0 +1,15 @@
+footer :is([data-field-path], a[data-nav-link]) {
+  position: relative;
+}
+
+footer :is([data-field-path], a[data-nav-link])[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 3px;
+  border-radius: 999px;
+  background: #570df8;
+}

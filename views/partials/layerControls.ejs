@@ -1,7 +1,9 @@
 
  <!-- views/partials/layerControls.ejs -->
-<div class="absolute top-20 right-4 z-[5000]">
-
+<div class="absolute top-20 right-4 z-[5000]"
+     <% if (typeof mode !== "undefined" && mode === "open") { %>
+        style="z-index: 5001;"
+     <% } %> >
     <button type="button"
             id="toggle-layer-panel"
             aria-label="Affichage cartographique"

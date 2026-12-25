@@ -1,4 +1,4 @@
-<!--indexZoneParcelle.ejs-->
+<!--views/indexZoneParcelle.ejs-->
 <%- include('layout/headerZoneGeo') %>
 <script>
   window.APP_VIEW = "<%= mode %>";
@@ -33,7 +33,7 @@
        <div id="map" class="w-full h-[80vh] rounded-lg shadow-md"></div>
 
       <!-- MENU MOBILE FLOTTANTE -->
-      <div class="fixed top-36 left-4 z-[3000]">
+      <div class="fixed top-36 left-4 z-[3000] md:hidden">
         <button
           id="open-parcelle"
           class="bg-white rounded-full w-12 h-12 shadow-lg">
@@ -44,7 +44,7 @@
 
       <!-- LISTA PARCELLE MOBILE -->
       <div id="parcelle-panel"
-           class="hidden fixed
+           class="hidden md:hidden fixed
                   top-28 left-4
                   z-[3500]
                   w-56
@@ -120,8 +120,10 @@
 
   // Variabile JS usata dal client
 window.parcelles = <%- JSON.stringify(parcelles || []) %>;
-  console.log("📦 Parcelles dal server:", <%- JSON.stringify(parcelles) %>);
-  window.CATEGORIES = <%- JSON.stringify(categories || []) %>;     
+ console.table(window.parcelles.map(p => ({
+  parcelles: p.name,
+  buildingPercent: p.buildingPercent ?? "Mancante"
+})));  window.CATEGORIES = <%- JSON.stringify(categories || []) %>;     
    console.log("🧪 CATEGORIES DAL SERVER:", window.CATEGORIES);
 </script>
 

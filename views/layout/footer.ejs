@@ -41,7 +41,11 @@
   const fieldMode = typeof mode !== "undefined" && mode === "field";
   const pointActions = typeof showPointActions !== "undefined" && showPointActions;
   const parcelleActions = typeof showParcelleActions !== "undefined" && showParcelleActions;
-  const fieldProfile = fieldMode && (pointActions || parcelleActions);
+  const fieldProfile = fieldMode && (
+  pointActions ||
+  parcelleActions ||
+  (typeof showFieldProfile !== "undefined" && showFieldProfile)
+);
   const addClasses = "bg-primary text-white rounded-full w-11 h-11 shadow-md flex items-center justify-center";
 %>
 
@@ -109,21 +113,6 @@
 </footer>
 <% } %>
 <style>
-  footer [data-field-path] {
-    position: relative;
-  }
-
-  footer [data-field-path][aria-current="page"]::before {
-    content: "";
-    position: absolute;
-    top: -4px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 22px;
-    height: 3px;
-    border-radius: 999px;
-    background: #570df8;
-  }
 
 @media (max-width: 767px) and (max-height: 360px) {
   footer.public-map-footer {
@@ -153,17 +142,9 @@
 
 </style>
 
-<script>
-  (() => {
-    const page = window.location.pathname;
 
-    document.querySelectorAll("footer [data-field-path]").forEach(item => {
-      if (item.dataset.fieldPath === page) {
-        item.setAttribute("aria-current", "page");
-      }
-    });
-  })();
-</script>
+<link rel="stylesheet" href="/css/footerNav.css">
+<script src="/js/footerNav.js" defer></script>
 <!-- I tuoi script personalizzati -->
 <script src="/js/popupMod.js"></script>
 

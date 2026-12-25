@@ -32,8 +32,7 @@
           🔍
         </button>
       </div>
-
-                
+ 
           <div id="search-panel"
               class="hidden fixed
                       top-28 left-4
@@ -106,4 +105,6 @@ document.getElementById("close-search")
   //console.log("Points (limit 3):", points.slice(0,3));
 </script>
 <script type="module" src="/js/dataAuthorParcelle.js" defer></script>
-<%- include('layout/footer') %>
+<%- include('partials/profilePanel') %>
+<script src="/js/profilePanel.js" defer></script>
+<%- include('layout/footer', { showFieldProfile: true }) %>
